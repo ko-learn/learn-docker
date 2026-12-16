@@ -1,0 +1,110 @@
+---
+title: Profil dan Berkas Override di Compose
+description: Mengelompokkan service opsional dengan profiles, menyesuaikan konfigurasi per lingkungan dengan berkas override, dan menjaga satu definisi dasar untuk dev dan production.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Satu berkas Compose biasanya mulai sederhana, lalu tumbuh: tambah database admin, alat debug, layanan mock. Nggak semuanya perlu jalan setiap saat. Profil dan override membuat satu proyek melayani beberapa kebutuhan tanpa berkas yang berantakan.
+
+![Ilustrasi untuk bab Profil dan Berkas Override di Compose](../../../assets/chapter-art/compose-compose-profiles.svg)
+
+## Profil untuk service opsional
+
+Profil menandai service yang hanya dijalankan kalau kamu memintanya. Service tanpa profil selalu jalan.
+
+```yaml title="compose.yaml"
+services:
+  api:
+    build: .
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: example
+  adminer:
+    image: adminer
+    ports:
+      - "8081:8080"
+    profiles: ["debug"]
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+    profiles: ["debug"]
+```
+
+Perintah `docker compose up` hanya menjalankan `api` dan `db`. Untuk ikut menjalankan alat bantu, sebut profilnya.
+
+```bash title="Docker"
+docker compose up
+docker compose --profile debug up
+```
+
+Dengan begitu, alat seperti Adminer dan Mailpit nggak berjalan di pipeline atau di mesin rekan yang nggak butuh, tapi tetap terdokumentasi di satu tempat.
+
+## Berkas override
+
+Compose otomatis membaca `compose.yaml` lalu `compose.override.yaml` dan menggabungkannya. Taruh konfigurasi dasar di berkas pertama, dan penyesuaian pengembangan di override.
+
+```yaml title="compose.override.yaml"
+services:
+  api:
+    volumes:
+      - ./src:/app/src
+    environment:
+      LOG_LEVEL: debug
+    command: ["npm", "run", "dev"]
+```
+
+Saat pengembangan, `docker compose up` menggabungkan keduanya: kode di host dipasang ke container dan server berjalan dalam mode dev. Untuk production, kamu nggak memakai override itu.
+
+## Memilih berkas secara eksplisit
+
+Opsi `-f` memilih berkas mana yang digabung. Urutannya penting: yang belakangan menimpa yang sebelumnya.
+
+```bash title="Docker"
+docker compose -f compose.yaml -f compose.prod.yaml up -d
+```
+
+Berkas `compose.prod.yaml` berisi hal khusus production, misalnya kebijakan restart dan batas sumber daya.
+
+```yaml title="compose.prod.yaml"
+services:
+  api:
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+```
+
+## Melihat hasil gabungan
+
+Saat gabungan berkas membingungkan, minta Compose menampilkan konfigurasi akhir yang dihitungnya.
+
+```bash title="Docker"
+docker compose -f compose.yaml -f compose.prod.yaml config
+```
+
+Perintah `config` menampilkan YAML hasil penggabungan, sekaligus memvalidasi sintaksnya. Itu cara tercepat untuk menjawab "nilai mana yang sebenarnya berlaku".
+
+## Jaga perbedaan tetap kecil
+
+Semakin besar beda antara dev dan production, semakin besar peluang bug yang hanya muncul di production. Pakai override untuk hal yang memang berbeda, seperti kode yang dipasang dan level log, dan biarkan sisanya sama.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Setelah agent mengubah konfigurasi Compose, jalankan `docker compose config` dan baca hasilnya. Pastikan service debug nggak masuk ke profil bawaan, dan bahwa override pengembangan nggak ikut ke production.
+</Aside>
+
+## Ringkasan
+
+- `profiles` menandai service opsional yang hanya jalan saat diminta dengan `--profile`.
+- `compose.override.yaml` otomatis digabung untuk penyesuaian pengembangan.
+- `-f` memilih berkas secara eksplisit, dan yang belakangan menimpa yang sebelumnya.
+- `docker compose config` menampilkan hasil gabungan untuk memeriksa nilai yang berlaku.

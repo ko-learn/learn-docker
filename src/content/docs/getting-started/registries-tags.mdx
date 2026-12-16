@@ -1,0 +1,70 @@
+---
+title: Registry dan Tag Image
+description: Memahami nama lengkap image, peran registry, cara memberi tag yang bermakna, dan kenapa tag latest dan tag yang bisa bergeser berbahaya untuk production.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Image yang kamu bangun di laptop nggak berguna kalau server nggak bisa mengambilnya. Registry ialah tempat menyimpan dan membagikan image, dan tag ialah cara menandai versinya.
+
+![Ilustrasi untuk bab Registry dan Tag Image](../../../assets/chapter-art/getting-started-registries-tags.svg)
+
+## Anatomi nama image
+
+Nama image lengkap terdiri dari beberapa bagian: registry, repositori, dan tag. Kalau registry dihilangkan, Docker memakai Docker Hub. Kalau tag dihilangkan, Docker memakai `latest`.
+
+```text title="Bagian nama image"
+ghcr.io/tim-saya/toko-api:1.4.2
+|        |           |       |
+|        |           |       tag (versi)
+|        |           nama repositori
+|        pemilik atau organisasi
+registry
+```
+
+Image resmi seperti `node` atau `nginx` ialah singkatan dari `docker.io/library/node`. Registry lain yang umum: GitHub Container Registry (`ghcr.io`), Amazon ECR, dan Google Artifact Registry.
+
+## Memberi tag dan mengunggah
+
+Alur dasarnya tiga langkah: bangun, beri tag dengan nama lengkap tujuan, lalu dorong ke registry. Sebelumnya kamu masuk dengan `docker login`.
+
+```bash title="Docker"
+docker build -t toko-api:1.4.2 .
+docker tag toko-api:1.4.2 ghcr.io/tim-saya/toko-api:1.4.2
+docker push ghcr.io/tim-saya/toko-api:1.4.2
+```
+
+Satu image bisa punya banyak tag. Tag hanyalah nama yang menunjuk ke satu isi, sehingga `docker tag` nggak menyalin data, cuma menambah penunjuk baru.
+
+## Kenapa latest berbahaya
+
+Tag `latest` bukan berarti "versi terbaru". Ia cuma tag bernama latest yang kebetulan dipakai sebagai bawaan. Isinya bisa berubah kapan saja, dan nggak ada jaminan ia benar-benar yang terbaru. Di production, memakai `latest` berarti deployment hari ini bisa mengambil isi yang berbeda dari kemarin tanpa ada yang berubah di konfigurasi.
+
+Pakai tag versi yang eksplisit, seperti `1.4.2`. Banyak tim juga menambah tag dari hash commit, misalnya `toko-api:3f2a9c1`, supaya setiap image bisa dilacak ke kode sumbernya.
+
+## Tag bisa bergeser, digest nggak
+
+Bahkan tag versi bisa ditimpa kalau seseorang mendorong ulang. Untuk jaminan terkuat, acu image lewat digest, yaitu hash isi yang nggak berubah.
+
+```text title="Mengacu lewat digest"
+FROM node:22-alpine@sha256:4a1b9c0e7d...
+```
+
+Dengan digest, kamu mendapat tepat isi yang sama setiap kali, walau tag `22-alpine` nanti menunjuk ke tempat lain. Harganya, kamu harus memperbarui digest sendiri saat ingin menaikkan versi, jadi biasanya dipasangkan dengan alat yang membuka pull request otomatis.
+
+## Membersihkan
+
+Registry menyimpan semua tag yang pernah kamu dorong, dan itu memakan ruang. Tetapkan kebijakan: hapus tag percobaan secara berkala dan simpan beberapa versi rilis terakhir.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Periksa file Compose dan Dockerfile buatan agent: cari `:latest` atau image tanpa tag. Minta ia menggantinya dengan versi spesifik, dan jangan biarkan ia mendorong image ke registry publik tanpa persetujuanmu.
+</Aside>
+
+## Ringkasan
+
+- Nama image lengkap berisi registry, repositori, dan tag, dengan Docker Hub dan `latest` sebagai bawaan.
+- Alur dasar: `docker build`, `docker tag`, lalu `docker push` setelah `docker login`.
+- Hindari `latest` di production, pakai tag versi atau hash commit.
+- Digest `@sha256:` menjamin isi yang persis sama, tapi perlu diperbarui secara sengaja.

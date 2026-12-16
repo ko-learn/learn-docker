@@ -1,0 +1,76 @@
+---
+title: Lingkungan Kerja Terisolasi untuk Agent
+description: Memberi AI agent lingkungan kerja di dalam container dengan folder proyek yang dipasang, jaringan terbatas, dan pengguna biasa, sehingga kesalahannya nggak merusak mesin utamamu.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Agent yang bisa menjalankan perintah ialah agent yang bisa membuat kesalahan dengan perintah itu. Container menjadi pagar: kerusakannya terbatas pada ruang yang kamu siapkan, bukan seluruh komputermu.
+
+![Ilustrasi untuk bab Lingkungan Kerja Terisolasi untuk Agent](../../../assets/chapter-art/agent-devcontainer-for-agents.svg)
+
+## Apa yang dilindungi
+
+Tanpa isolasi, agent berjalan dengan hak penuh akunmu. Ia bisa membaca kunci SSH, menghapus folder di luar proyek, atau memasang paket global. Di dalam container, ia hanya melihat apa yang kamu pasang. Folder rumah, kunci, dan proyek lain nggak ikut kecuali kamu memintanya.
+
+Isolasi bukan jaminan mutlak, tapi mengubah skenario terburuk dari "mesin saya rusak" menjadi "container ini dibuang dan dibuat ulang".
+
+## Container dengan folder proyek
+
+Pola dasarnya: jalankan container dengan folder proyek dipasang sebagai volume, sebagai pengguna biasa, tanpa hak istimewa tambahan.
+
+```bash title="Docker"
+docker run --rm -it \
+  --user 1000:1000 \
+  --cap-drop ALL \
+  --security-opt no-new-privileges \
+  --memory 2g --cpus 2 \
+  -v "$PWD":/workspace \
+  -w /workspace \
+  node:22-bookworm bash
+```
+
+Tiap opsi punya tugas. `--user` menjalankan sebagai pengguna biasa, bukan root. `--cap-drop ALL` melepas kemampuan khusus Linux. `no-new-privileges` mencegah naik hak. `--memory` dan `--cpus` membatasi sumber daya supaya skrip liar nggak menghabiskan mesinmu. Folder proyek terpasang di `/workspace`, jadi hasil kerja tetap ada di mesinmu setelah container dihapus.
+
+## Membatasi jaringan
+
+Agent yang bisa menjangkau internet bisa mengirim data keluar atau mengunduh sesuatu yang berbahaya. Kalau pekerjaannya nggak butuh jaringan, matikan.
+
+```bash title="Docker"
+docker run --rm -it --network none -v "$PWD":/workspace -w /workspace python:3.13 bash
+```
+
+Dengan `--network none`, container nggak punya jaringan sama sekali. Untuk pekerjaan yang butuh mengunduh dependensi, pasang dependensinya dulu di tahap terpisah, lalu jalankan agent tanpa jaringan.
+
+## Devcontainer
+
+Kalau memakai VS Code, berkas `.devcontainer/devcontainer.json` mendefinisikan lingkungan yang sama secara deklaratif, supaya seluruh tim memakai setup yang identik.
+
+```json title="devcontainer.json"
+{
+  "name": "toko-api",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "remoteUser": "node",
+  "runArgs": ["--cap-drop=ALL", "--security-opt=no-new-privileges"],
+  "postCreateCommand": "npm ci"
+}
+```
+
+Berkas ini ikut dikelola di repositori, sehingga lingkungan agent bisa dibuat ulang dengan identik oleh siapa pun.
+
+## Yang jangan dipasang ke container
+
+Hati-hati terhadap apa yang kamu bagikan. Jangan memasang soket Docker (`/var/run/docker.sock`), karena itu setara memberi hak penuh atas mesin. Jangan memasang folder rumah, `~/.ssh`, atau berkas kredensial cloud. Kalau agent butuh akses ke satu layanan, beri token dengan izin sempit dan masa berlaku pendek lewat variabel lingkungan, bukan seluruh kredensialmu.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Sebelum menjalankan agent di container, baca perintah `docker run` atau `devcontainer.json`-nya. Cari `--privileged`, `docker.sock`, `-v ~/:`, dan `--network host`. Itu tanda isolasinya sudah bolong.
+</Aside>
+
+## Ringkasan
+
+- Container membatasi kerusakan akibat kesalahan agent ke lingkungan yang kamu siapkan.
+- Jalankan sebagai pengguna biasa, lepas kemampuan, dan batasi memori serta CPU.
+- Matikan jaringan kalau pekerjaan nggak membutuhkannya, dan beri token sempit kalau butuh.
+- Jangan memasang soket Docker, folder rumah, atau kredensial ke dalam container.

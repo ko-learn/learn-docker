@@ -1,0 +1,68 @@
+---
+title: Mencadangkan dan Memulihkan Volume
+description: Membuat salinan isi volume Docker dengan container sementara dan tar, memulihkannya ke volume baru, dan mencadangkan database dengan cara yang konsisten.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Volume menjaga data tetap ada saat container dihapus, tapi itu bukan cadangan. Kalau disk rusak, volume ikut hilang. Cadangan ialah salinan di tempat lain yang bisa kamu pulihkan.
+
+![Ilustrasi untuk bab Mencadangkan dan Memulihkan Volume](../../../assets/chapter-art/data-backup-volumes.svg)
+
+## Volume bukan cadangan
+
+Volume ialah penyimpanan yang dikelola Docker di mesin yang sama. Ia melindungi dari container yang dihapus atau diganti, tapi nggak dari disk yang rusak, server yang hilang, atau perintah `docker volume rm` yang keliru. Cadangan yang nyata disimpan di luar mesin itu.
+
+## Mencadangkan isi volume
+
+Volume nggak bisa langsung dibuka dari host dengan mudah. Caranya memakai container sementara yang memasang volume itu dan folder cadangan, lalu mengemas isinya dengan `tar`.
+
+```bash title="Docker"
+docker run --rm \
+  -v data-toko:/data:ro \
+  -v "$PWD":/backup \
+  alpine tar -czf /backup/data-toko-2026-01-15.tar.gz -C /data .
+```
+
+Volume `data-toko` dipasang sebagai `/data` dengan `:ro`, hanya-baca, supaya proses cadangan nggak bisa merusak sumbernya. Folder saat ini dipasang sebagai `/backup`, tempat arsip ditulis. Setelah selesai, container sementara dihapus oleh `--rm`.
+
+## Memulihkan ke volume
+
+Pemulihan memakai pola yang sama dengan arah dibalik: buat volume baru, lalu ekstrak arsip ke dalamnya.
+
+```bash title="Docker"
+docker volume create data-toko-pulih
+docker run --rm \
+  -v data-toko-pulih:/data \
+  -v "$PWD":/backup:ro \
+  alpine tar -xzf /backup/data-toko-2026-01-15.tar.gz -C /data
+```
+
+Memulihkan ke volume baru, bukan menimpa yang lama, memberimu kesempatan memeriksa hasilnya sebelum beralih. Kalau sudah yakin, ubah service agar memakai volume yang baru.
+
+## Database butuh perlakuan khusus
+
+Menyalin berkas database saat ia sedang berjalan bisa menghasilkan salinan yang rusak, karena data sedang ditulis di tengah proses. Untuk database, pakai alat bawaannya yang menghasilkan keadaan konsisten.
+
+```bash title="Docker"
+docker compose exec -T db pg_dump -U postgres toko > toko-2026-01-15.sql
+```
+
+Perintah `pg_dump` menghasilkan berkas SQL yang konsisten dan bisa dimuat kembali dengan `psql`. Untuk MySQL ada `mysqldump`, dan untuk MongoDB ada `mongodump`. Cadangan tingkat berkas hanya aman kalau databasenya dihentikan dulu.
+
+## Otomatis dan teruji
+
+Cadangan manual gampang terlupa. Jadwalkan dengan cron atau CI, simpan di lokasi terpisah, dan beri tanggal pada nama berkas. Yang paling sering terlewat: menguji pemulihan. Cadangan yang nggak pernah dicoba dipulihkan baru terbukti rusak saat kamu sangat membutuhkannya. Jadwalkan latihan pemulihan secara berkala ke volume uji.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Kalau agent bilang data sudah dicadangkan, minta lokasi arsipnya dan daftar isinya dengan `tar -tzf`. Jangan percaya sebelum kamu melihat berkasnya, dan jangan biarkan ia menjalankan `docker volume rm` atau `docker compose down -v` tanpa persetujuan.
+</Aside>
+
+## Ringkasan
+
+- Volume melindungi dari penghapusan container, tapi bukan dari kehilangan disk, jadi tetap perlu cadangan.
+- Cadangkan dengan container sementara yang memasang volume (hanya-baca) dan mengemasnya dengan `tar`.
+- Pulihkan ke volume baru dan periksa sebelum beralih.
+- Untuk database pakai `pg_dump` atau setara, dan uji pemulihan secara berkala.

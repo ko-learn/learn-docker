@@ -23,12 +23,12 @@ The lessons are located in `src/content/docs/`, with one folder per section:
 
 | Folder | Topics |
 |---|---|
-| `getting-started/` | Apa Itu Container, Mengelola Image dan Container |
-| `image/` | Dockerfile Dasar, Layer dan Build Cache |
-| `data/` | Volume dan Data, Jaringan antar Container |
-| `compose/` | Compose Dasar, Environment dan Healthcheck |
-| `secure/` | Non-root dan Rahasia, Image Kecil dengan Multi-stage |
-| `agent/` | Sandbox untuk AI Agent, Debugging Container |
+| `getting-started/` | Apa Itu Container, Mengelola Image dan Container, Registry dan Tag Image |
+| `image/` | Dockerfile Dasar, Layer dan Build Cache, Multi-stage Build, Build Context dan .dockerignore |
+| `data/` | Volume dan Data, Jaringan antar Container, Mencadangkan dan Memulihkan Volume, Log dan Pemantauan Container |
+| `compose/` | Compose Dasar, Environment dan Healthcheck, Profil dan Berkas Override di Compose |
+| `secure/` | Non-root dan Rahasia, Image Kecil dengan Multi-stage, Memindai Kerentanan Image |
+| `agent/` | Sandbox untuk AI Agent, Debugging Container, Lingkungan Kerja Terisolasi untuk Agent |
 
 The order of chapters in the sidebar is controlled by `sidebar.order` in each file's frontmatter.
 

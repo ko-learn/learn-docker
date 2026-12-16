@@ -1,0 +1,85 @@
+---
+title: Log dan Pemantauan Container
+description: Membaca log container dengan docker logs, memahami driver log dan batas ukurannya, serta memantau pemakaian sumber daya dengan docker stats dan healthcheck.
+sidebar:
+  order: 4
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Container yang berjalan di belakang layar perlu dipantau. Dua hal paling dasar: membaca apa yang dikatakannya lewat log, dan melihat seberapa banyak sumber daya yang dipakainya.
+
+![Ilustrasi untuk bab Log dan Pemantauan Container](../../../assets/chapter-art/data-logs-monitoring.svg)
+
+## Log dari standar output
+
+Docker menangkap apa pun yang ditulis proses ke standar output dan standar error, lalu menyimpannya sebagai log container. Karena itu, aplikasi di container sebaiknya menulis log ke layar, bukan ke berkas di dalam container.
+
+```bash title="Docker"
+docker logs toko-api
+docker logs --tail 50 toko-api
+docker logs -f --since 10m toko-api
+```
+
+Perintah pertama menampilkan semua log. `--tail 50` hanya 50 baris terakhir. Opsi `-f` mengikuti log secara langsung, dan `--since 10m` membatasi ke sepuluh menit terakhir. Kombinasi `-f --since` ialah cara paling umum menyelidiki masalah yang baru saja terjadi.
+
+## Batasi ukuran log
+
+Secara bawaan, log disimpan di disk host tanpa batas. Container yang cerewet bisa menghabiskan disk pelan-pelan, dan itu salah satu penyebab server penuh yang paling sering. Tetapkan rotasi di konfigurasi.
+
+```yaml title="compose.yaml"
+services:
+  api:
+    image: toko-api:1.4.2
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+```
+
+Dengan pengaturan itu, tiap container menyimpan paling banyak tiga berkas masing-masing 10 MB. Log terlama otomatis dibuang. Untuk skala besar, kirim log ke sistem terpusat lewat driver lain, supaya log tetap ada walau container dihapus.
+
+## docker stats
+
+Untuk melihat pemakaian sumber daya secara langsung, pakai `docker stats`. Ia menampilkan CPU, memori, jaringan, dan disk per container.
+
+```text title="docker stats"
+CONTAINER ID   NAME        CPU %   MEM USAGE / LIMIT   MEM %   NET I/O
+a1b2c3d4e5f6   toko-api    2.31%   182MiB / 512MiB     35.5%   4.2MB / 1.8MB
+f6e5d4c3b2a1   toko-db     0.85%   301MiB / 1GiB       29.4%   1.1MB / 3.9MB
+```
+
+Perhatikan kolom memori. Container yang mendekati batas memorinya bisa dimatikan oleh sistem (OOM kill), dan itu terlihat sebagai restart yang tiba-tiba. Naiknya pemakaian memori terus-menerus tanpa turun menunjukkan kebocoran.
+
+## Healthcheck
+
+Container yang berjalan belum tentu sehat. Proses bisa hidup tapi macet. Healthcheck menjalankan perintah berkala untuk memastikan aplikasi benar-benar merespons.
+
+```yaml title="compose.yaml"
+services:
+  api:
+    image: toko-api:1.4.2
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+```
+
+Setelah tiga kegagalan berturut-turut, status container menjadi `unhealthy`. Orkestrator seperti Swarm atau Kubernetes bisa memakai sinyal itu untuk memulai ulang atau berhenti mengirim lalu lintas.
+
+## Dari log ke pemantauan
+
+Untuk lebih dari sekadar membaca log manual, kumpulkan metrik dan log ke satu tempat dan buat peringatan untuk kondisi penting. Dasarnya sama dengan yang dibahas di situs Observability: log menjawab apa yang terjadi, metrik menjawab seberapa sering.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Periksa konfigurasi buatan agent untuk dua hal: ada batas ukuran log (`max-size`), dan ada healthcheck pada service penting. Tanpa keduanya, masalah baru terlihat saat disk penuh atau layanan sudah macet.
+</Aside>
+
+## Ringkasan
+
+- Aplikasi sebaiknya menulis log ke standar output supaya terbaca lewat `docker logs`.
+- Pakai `--tail`, `-f`, dan `--since` untuk menyaring log, dan batasi ukurannya dengan `max-size` dan `max-file`.
+- `docker stats` menunjukkan CPU dan memori, dan memori yang mendekati batas berisiko dimatikan.
+- Healthcheck memastikan container nggak cuma hidup tapi benar-benar sehat.

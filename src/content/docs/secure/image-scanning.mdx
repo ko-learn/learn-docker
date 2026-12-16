@@ -1,0 +1,74 @@
+---
+title: Memindai Kerentanan Image
+description: Mencari paket berkerentanan di dalam image dengan pemindai seperti Trivy, membaca hasilnya berdasarkan tingkat keparahan, dan menaruh pemindaian di alur build.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Image berisi sistem operasi minimal dan puluhan paket, dan tiap paket bisa punya celah keamanan yang sudah diketahui. Pemindai membandingkan isi image dengan basis data kerentanan publik sehingga kamu tahu apa yang perlu ditambal.
+
+![Ilustrasi untuk bab Memindai Kerentanan Image](../../../assets/chapter-art/secure-image-scanning.svg)
+
+## Apa yang dipindai
+
+Pemindai membaca daftar paket di image: paket sistem seperti `openssl`, dan dependensi aplikasi seperti paket npm atau Python. Tiap paket dicocokkan dengan basis data CVE, yaitu nomor identitas untuk kerentanan yang dilaporkan. Hasilnya daftar temuan dengan tingkat keparahan: rendah, sedang, tinggi, dan kritis.
+
+Satu hal yang perlu dipahami sejak awal: pemindai hanya menemukan kerentanan yang *sudah diketahui*. Image yang bersih hari ini bisa punya temuan baru minggu depan, karena celah baru dilaporkan terus-menerus. Pemindaian bukan sekali jalan, tapi kebiasaan berkala.
+
+## Menjalankan Trivy
+
+Trivy ialah pemindai sumber terbuka yang populer dan mudah dipakai. Cukup beri nama image.
+
+```bash title="Trivy"
+trivy image toko-api:1.4.2
+```
+
+```text title="Output"
+toko-api:1.4.2 (debian 12.5)
+Total: 14 (UNKNOWN: 0, LOW: 6, MEDIUM: 5, HIGH: 2, CRITICAL: 1)
+
+┌───────────┬────────────────┬──────────┬───────────────────┬───────────────┐
+│  Library  │ Vulnerability  │ Severity │ Installed Version │ Fixed Version │
+├───────────┼────────────────┼──────────┼───────────────────┼───────────────┤
+│ libssl3   │ CVE-2024-XXXX  │ CRITICAL │ 3.0.11-1          │ 3.0.13-1      │
+└───────────┴────────────────┴──────────┴───────────────────┴───────────────┘
+```
+
+Contoh keluarannya disingkat, dan nomor CVE-nya sengaja disamarkan. Perhatikan kolom Fixed Version: kalau ada versi perbaikan, kamu tinggal memperbarui. Kalau kosong, belum ada tambalan dan kamu perlu menilai risikonya.
+
+## Membaca hasil dengan kepala dingin
+
+Daftar panjang temuan sering terasa menakutkan, tapi nggak semuanya sama pentingnya. Beberapa panduan untuk memprioritaskan:
+
+- Mulai dari kritis dan tinggi yang punya versi perbaikan. Itu yang paling mudah dan paling bernilai.
+- Periksa apakah paket itu benar-benar dipakai. Kerentanan di alat yang nggak pernah dijalankan aplikasimu berisiko lebih rendah.
+- Image basis yang lebih kecil menghasilkan temuan lebih sedikit, karena paketnya lebih sedikit.
+
+Itu alasan lain memakai image basis kecil dan multi-stage build: paket yang nggak ada nggak bisa rentan.
+
+## Menaruhnya di alur build
+
+Pemindaian yang manual gampang dilupakan. Jalankan di CI, dan gagalkan build kalau ada temuan di atas ambang yang kamu tetapkan.
+
+```bash title="CI"
+trivy image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed toko-api:1.4.2
+```
+
+Opsi `--exit-code 1` membuat perintah gagal saat ada temuan, `--severity` membatasi ke tingkat tertentu, dan `--ignore-unfixed` mengabaikan celah yang belum punya tambalan supaya build nggak tersandera hal yang nggak bisa kamu perbaiki.
+
+## Memperbarui, bukan hanya memindai
+
+Pemindaian hanya menemukan masalah. Perbaikannya biasanya membangun ulang image dengan basis terbaru: tarik ulang `node:22-alpine`, bangun lagi, dan dorong. Jadwalkan build ulang berkala, misalnya mingguan, bahkan saat kodemu nggak berubah.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Kalau agent bilang image sudah aman, minta bukti: jalankan `trivy image` sendiri dan baca jumlah temuan kritis serta tinggi. Waspadai perbaikan yang menutup pemindai, misalnya menambah daftar pengecualian, alih-alih memperbarui paketnya.
+</Aside>
+
+## Ringkasan
+
+- Pemindai mencocokkan paket di image dengan basis data CVE dan melaporkan tingkat keparahan.
+- Hasilnya hanya mencakup kerentanan yang sudah diketahui, jadi pemindaian harus berkala.
+- Prioritaskan temuan kritis dan tinggi yang punya versi perbaikan.
+- Pasang di CI dan bangun ulang image secara berkala untuk menarik tambalan.
