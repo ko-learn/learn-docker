@@ -2,7 +2,7 @@
  viewBox="0.00 0.00 945.00 591.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 562.49)">
 <title>G</title>
-<text xml:space="preserve" text-anchor="middle" x="443.81" y="-10.6" font-family="Inter, Arial, sans-serif" font-size="22.00" fill="#555555">Tag hanya penunjuk baru, datanya tidak disalin</text>
+<text xml:space="preserve" text-anchor="middle" x="443.81" y="-10.6" font-family="Inter, Arial, sans-serif" font-size="22.00" fill="#555555">A tag is only a new pointer, the data is not copied</text>
 <g id="node1" class="node">
 <title>n0</title>
 <path fill="#e2eef8" stroke="#27679b" stroke-width="3" d="M189.21,-323.64C189.21,-323.64 12.02,-323.64 12.02,-323.64 6.02,-323.64 0.02,-317.64 0.02,-311.64 0.02,-311.64 0.02,-256.44 0.02,-256.44 0.02,-250.44 6.02,-244.44 12.02,-244.44 12.02,-244.44 189.21,-244.44 189.21,-244.44 195.21,-244.44 201.21,-250.44 201.21,-256.44 201.21,-256.44 201.21,-311.64 201.21,-311.64 201.21,-317.64 195.21,-323.64 189.21,-323.64"/>

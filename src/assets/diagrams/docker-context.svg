@@ -1,45 +1,45 @@
-<svg width="834pt" height="528pt"
- viewBox="0.00 0.00 834.00 528.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 499.66)">
+<svg width="835pt" height="529pt"
+ viewBox="0.00 0.00 835.00 529.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 500.6)">
 <title>G</title>
-<text xml:space="preserve" text-anchor="middle" x="387.96" y="-10.6" font-family="Inter, Arial, sans-serif" font-size="22.00" fill="#555555">Rahasia dan folder besar tertahan di penyaring</text>
+<text xml:space="preserve" text-anchor="middle" x="388.8" y="-10.6" font-family="Inter, Arial, sans-serif" font-size="22.00" fill="#555555">Secrets and big folders are stopped at the filter</text>
 <g id="node1" class="node">
 <title>n0</title>
-<path fill="#e2eef8" stroke="#27679b" stroke-width="3" d="M121.78,-310.23C121.78,-310.23 12.07,-310.23 12.07,-310.23 6.07,-310.23 0.07,-304.23 0.07,-298.23 0.07,-298.23 0.07,-207.03 0.07,-207.03 0.07,-201.03 6.07,-195.03 12.07,-195.03 12.07,-195.03 121.78,-195.03 121.78,-195.03 127.78,-195.03 133.78,-201.03 133.78,-207.03 133.78,-207.03 133.78,-298.23 133.78,-298.23 133.78,-304.23 127.78,-310.23 121.78,-310.23"/>
-<text xml:space="preserve" text-anchor="middle" x="66.92" y="-261.63" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Folder</text>
-<text xml:space="preserve" text-anchor="middle" x="66.92" y="-225.63" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">proyek</text>
+<path fill="#e2eef8" stroke="#27679b" stroke-width="3" d="M123.28,-310.7C123.28,-310.7 11.91,-310.7 11.91,-310.7 5.91,-310.7 -0.09,-304.7 -0.09,-298.7 -0.09,-298.7 -0.09,-207.5 -0.09,-207.5 -0.09,-201.5 5.91,-195.5 11.91,-195.5 11.91,-195.5 123.28,-195.5 123.28,-195.5 129.28,-195.5 135.28,-201.5 135.28,-207.5 135.28,-207.5 135.28,-298.7 135.28,-298.7 135.28,-304.7 129.28,-310.7 123.28,-310.7"/>
+<text xml:space="preserve" text-anchor="middle" x="67.59" y="-262.1" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Project</text>
+<text xml:space="preserve" text-anchor="middle" x="67.59" y="-226.1" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">folder</text>
 </g>
 <g id="node2" class="node">
 <title>n1</title>
-<path fill="#e2eef8" stroke="#27679b" stroke-width="3" d="M392.01,-310.23C392.01,-310.23 199.84,-310.23 199.84,-310.23 193.84,-310.23 187.84,-304.23 187.84,-298.23 187.84,-298.23 187.84,-207.03 187.84,-207.03 187.84,-201.03 193.84,-195.03 199.84,-195.03 199.84,-195.03 392.01,-195.03 392.01,-195.03 398.01,-195.03 404.01,-201.03 404.01,-207.03 404.01,-207.03 404.01,-298.23 404.01,-298.23 404.01,-304.23 398.01,-310.23 392.01,-310.23"/>
-<text xml:space="preserve" text-anchor="middle" x="295.92" y="-261.63" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">.dockerignore</text>
-<text xml:space="preserve" text-anchor="middle" x="295.92" y="-225.63" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">menyaring</text>
+<path fill="#e2eef8" stroke="#27679b" stroke-width="3" d="M393.68,-310.7C393.68,-310.7 201.51,-310.7 201.51,-310.7 195.51,-310.7 189.51,-304.7 189.51,-298.7 189.51,-298.7 189.51,-207.5 189.51,-207.5 189.51,-201.5 195.51,-195.5 201.51,-195.5 201.51,-195.5 393.68,-195.5 393.68,-195.5 399.68,-195.5 405.68,-201.5 405.68,-207.5 405.68,-207.5 405.68,-298.7 405.68,-298.7 405.68,-304.7 399.68,-310.7 393.68,-310.7"/>
+<text xml:space="preserve" text-anchor="middle" x="297.59" y="-262.1" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">.dockerignore</text>
+<text xml:space="preserve" text-anchor="middle" x="297.59" y="-226.1" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">filters</text>
 </g>
 <g id="edge1" class="edge">
 <title>n0&#45;&gt;n1</title>
-<path fill="none" stroke="#27679b" stroke-width="3" d="M135.11,-252.63C146.26,-252.63 158.12,-252.63 170.16,-252.63"/>
-<polygon fill="#27679b" stroke="#27679b" stroke-width="3" points="170.08,-256.83 182.08,-252.63 170.08,-248.43 170.08,-256.83"/>
+<path fill="none" stroke="#27679b" stroke-width="3" d="M136.69,-253.1C147.88,-253.1 159.77,-253.1 171.83,-253.1"/>
+<polygon fill="#27679b" stroke="#27679b" stroke-width="3" points="171.78,-257.3 183.78,-253.1 171.78,-248.9 171.78,-257.3"/>
 </g>
 <g id="node3" class="node">
 <title>n2</title>
-<path fill="#e2eef8" stroke="#27679b" stroke-width="3" d="M584.27,-310.23C584.27,-310.23 469.57,-310.23 469.57,-310.23 463.57,-310.23 457.57,-304.23 457.57,-298.23 457.57,-298.23 457.57,-207.03 457.57,-207.03 457.57,-201.03 463.57,-195.03 469.57,-195.03 469.57,-195.03 584.27,-195.03 584.27,-195.03 590.27,-195.03 596.27,-201.03 596.27,-207.03 596.27,-207.03 596.27,-298.23 596.27,-298.23 596.27,-304.23 590.27,-310.23 584.27,-310.23"/>
-<text xml:space="preserve" text-anchor="middle" x="526.92" y="-261.63" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Build</text>
-<text xml:space="preserve" text-anchor="middle" x="526.92" y="-225.63" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">context</text>
+<path fill="#e2eef8" stroke="#27679b" stroke-width="3" d="M585.94,-310.7C585.94,-310.7 471.24,-310.7 471.24,-310.7 465.24,-310.7 459.24,-304.7 459.24,-298.7 459.24,-298.7 459.24,-207.5 459.24,-207.5 459.24,-201.5 465.24,-195.5 471.24,-195.5 471.24,-195.5 585.94,-195.5 585.94,-195.5 591.94,-195.5 597.94,-201.5 597.94,-207.5 597.94,-207.5 597.94,-298.7 597.94,-298.7 597.94,-304.7 591.94,-310.7 585.94,-310.7"/>
+<text xml:space="preserve" text-anchor="middle" x="528.59" y="-262.1" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Build</text>
+<text xml:space="preserve" text-anchor="middle" x="528.59" y="-226.1" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">context</text>
 </g>
 <g id="edge2" class="edge">
 <title>n1&#45;&gt;n2</title>
-<path fill="none" stroke="#27679b" stroke-width="3" d="M405.39,-252.63C417.04,-252.63 428.77,-252.63 440.11,-252.63"/>
-<polygon fill="#27679b" stroke="#27679b" stroke-width="3" points="439.83,-256.83 451.83,-252.63 439.83,-248.43 439.83,-256.83"/>
+<path fill="none" stroke="#27679b" stroke-width="3" d="M407.06,-253.1C418.71,-253.1 430.44,-253.1 441.78,-253.1"/>
+<polygon fill="#27679b" stroke="#27679b" stroke-width="3" points="441.5,-257.3 453.5,-253.1 441.5,-248.9 441.5,-257.3"/>
 </g>
 <g id="node4" class="node">
 <title>n3</title>
-<path fill="#e2eef8" stroke="#27679b" stroke-width="3" d="M763.6,-292.23C763.6,-292.23 662.25,-292.23 662.25,-292.23 656.25,-292.23 650.25,-286.23 650.25,-280.23 650.25,-280.23 650.25,-225.03 650.25,-225.03 650.25,-219.03 656.25,-213.03 662.25,-213.03 662.25,-213.03 763.6,-213.03 763.6,-213.03 769.6,-213.03 775.6,-219.03 775.6,-225.03 775.6,-225.03 775.6,-280.23 775.6,-280.23 775.6,-286.23 769.6,-292.23 763.6,-292.23"/>
-<text xml:space="preserve" text-anchor="middle" x="712.92" y="-243.63" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Image</text>
+<path fill="#e2eef8" stroke="#27679b" stroke-width="3" d="M765.27,-292.7C765.27,-292.7 663.92,-292.7 663.92,-292.7 657.92,-292.7 651.92,-286.7 651.92,-280.7 651.92,-280.7 651.92,-225.5 651.92,-225.5 651.92,-219.5 657.92,-213.5 663.92,-213.5 663.92,-213.5 765.27,-213.5 765.27,-213.5 771.27,-213.5 777.27,-219.5 777.27,-225.5 777.27,-225.5 777.27,-280.7 777.27,-280.7 777.27,-286.7 771.27,-292.7 765.27,-292.7"/>
+<text xml:space="preserve" text-anchor="middle" x="714.59" y="-244.1" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Image</text>
 </g>
 <g id="edge3" class="edge">
 <title>n2&#45;&gt;n3</title>
-<path fill="none" stroke="#27679b" stroke-width="3" d="M597.75,-252.63C609.15,-252.63 621.04,-252.63 632.64,-252.63"/>
-<polygon fill="#27679b" stroke="#27679b" stroke-width="3" points="632.25,-256.83 644.25,-252.63 632.25,-248.43 632.25,-256.83"/>
+<path fill="none" stroke="#27679b" stroke-width="3" d="M599.42,-253.1C610.82,-253.1 622.71,-253.1 634.31,-253.1"/>
+<polygon fill="#27679b" stroke="#27679b" stroke-width="3" points="633.92,-257.3 645.92,-253.1 633.92,-248.9 633.92,-257.3"/>
 </g>
 </g>
 </svg>

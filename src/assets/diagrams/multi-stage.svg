@@ -1,43 +1,44 @@
-<svg width="932pt" height="584pt"
- viewBox="0.00 0.00 932.00 584.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 554.97)">
+<svg width="893pt" height="562pt"
+ viewBox="0.00 0.00 893.00 562.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 533)">
 <title>G</title>
-<text xml:space="preserve" text-anchor="middle" x="437.13" y="-10.6" font-family="Inter, Arial, sans-serif" font-size="22.00" fill="#555555">Hanya hasil akhir yang dibawa ke image</text>
+<text xml:space="preserve" text-anchor="middle" x="417.6" y="-10.6" font-family="Inter, Arial, sans-serif" font-size="22.00" fill="#555555">Only the final result goes into the image</text>
 <g id="node1" class="node">
 <title>n0</title>
-<path fill="#e2eef8" stroke="#27679b" stroke-width="3" d="M182.52,-319.89C182.52,-319.89 12,-319.89 12,-319.89 6,-319.89 0,-313.89 0,-307.89 0,-307.89 0,-252.69 0,-252.69 0,-246.69 6,-240.69 12,-240.69 12,-240.69 182.52,-240.69 182.52,-240.69 188.52,-240.69 194.52,-246.69 194.52,-252.69 194.52,-252.69 194.52,-307.89 194.52,-307.89 194.52,-313.89 188.52,-319.89 182.52,-319.89"/>
-<text xml:space="preserve" text-anchor="middle" x="97.26" y="-271.29" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Tahap build</text>
+<path fill="#e2eef8" stroke="#27679b" stroke-width="3" d="M174.32,-308.9C174.32,-308.9 12.1,-308.9 12.1,-308.9 6.1,-308.9 0.1,-302.9 0.1,-296.9 0.1,-296.9 0.1,-241.7 0.1,-241.7 0.1,-235.7 6.1,-229.7 12.1,-229.7 12.1,-229.7 174.32,-229.7 174.32,-229.7 180.32,-229.7 186.32,-235.7 186.32,-241.7 186.32,-241.7 186.32,-296.9 186.32,-296.9 186.32,-302.9 180.32,-308.9 174.32,-308.9"/>
+<text xml:space="preserve" text-anchor="middle" x="93.21" y="-260.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Build stage</text>
 </g>
 <g id="node2" class="node">
 <title>n1</title>
-<path fill="#e2eef8" stroke="#27679b" stroke-width="3" d="M419.69,-319.89C419.69,-319.89 260.83,-319.89 260.83,-319.89 254.83,-319.89 248.83,-313.89 248.83,-307.89 248.83,-307.89 248.83,-252.69 248.83,-252.69 248.83,-246.69 254.83,-240.69 260.83,-240.69 260.83,-240.69 419.69,-240.69 419.69,-240.69 425.69,-240.69 431.69,-246.69 431.69,-252.69 431.69,-252.69 431.69,-307.89 431.69,-307.89 431.69,-313.89 425.69,-319.89 419.69,-319.89"/>
-<text xml:space="preserve" text-anchor="middle" x="340.26" y="-271.29" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Hasil biner</text>
+<path fill="#e2eef8" stroke="#27679b" stroke-width="3" d="M360.23,-326.9C360.23,-326.9 252.18,-326.9 252.18,-326.9 246.18,-326.9 240.18,-320.9 240.18,-314.9 240.18,-314.9 240.18,-223.7 240.18,-223.7 240.18,-217.7 246.18,-211.7 252.18,-211.7 252.18,-211.7 360.23,-211.7 360.23,-211.7 366.23,-211.7 372.23,-217.7 372.23,-223.7 372.23,-223.7 372.23,-314.9 372.23,-314.9 372.23,-320.9 366.23,-326.9 360.23,-326.9"/>
+<text xml:space="preserve" text-anchor="middle" x="306.21" y="-278.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Binary</text>
+<text xml:space="preserve" text-anchor="middle" x="306.21" y="-242.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">output</text>
 </g>
 <g id="edge1" class="edge">
 <title>n0&#45;&gt;n1</title>
-<path fill="none" stroke="#27679b" stroke-width="3" d="M195.94,-280.29C207.55,-280.29 219.46,-280.29 231.22,-280.29"/>
-<polygon fill="#27679b" stroke="#27679b" stroke-width="3" points="231.14,-284.49 243.14,-280.29 231.14,-276.09 231.14,-284.49"/>
+<path fill="none" stroke="#27679b" stroke-width="3" d="M187.68,-269.3C199.23,-269.3 210.98,-269.3 222.36,-269.3"/>
+<polygon fill="#27679b" stroke="#27679b" stroke-width="3" points="222.16,-273.5 234.16,-269.3 222.16,-265.1 222.16,-273.5"/>
 </g>
 <g id="node3" class="node">
 <title>n2</title>
-<path fill="#e2eef8" stroke="#27679b" stroke-width="3" d="M617.11,-337.89C617.11,-337.89 497.4,-337.89 497.4,-337.89 491.4,-337.89 485.4,-331.89 485.4,-325.89 485.4,-325.89 485.4,-234.69 485.4,-234.69 485.4,-228.69 491.4,-222.69 497.4,-222.69 497.4,-222.69 617.11,-222.69 617.11,-222.69 623.11,-222.69 629.11,-228.69 629.11,-234.69 629.11,-234.69 629.11,-325.89 629.11,-325.89 629.11,-331.89 623.11,-337.89 617.11,-337.89"/>
-<text xml:space="preserve" text-anchor="middle" x="557.26" y="-289.29" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Tahap</text>
-<text xml:space="preserve" text-anchor="middle" x="557.26" y="-253.29" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">runtime</text>
+<path fill="#e2eef8" stroke="#27679b" stroke-width="3" d="M568.07,-326.9C568.07,-326.9 438.34,-326.9 438.34,-326.9 432.34,-326.9 426.34,-320.9 426.34,-314.9 426.34,-314.9 426.34,-223.7 426.34,-223.7 426.34,-217.7 432.34,-211.7 438.34,-211.7 438.34,-211.7 568.07,-211.7 568.07,-211.7 574.07,-211.7 580.07,-217.7 580.07,-223.7 580.07,-223.7 580.07,-314.9 580.07,-314.9 580.07,-320.9 574.07,-326.9 568.07,-326.9"/>
+<text xml:space="preserve" text-anchor="middle" x="503.21" y="-278.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Runtime</text>
+<text xml:space="preserve" text-anchor="middle" x="503.21" y="-242.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">stage</text>
 </g>
 <g id="edge2" class="edge">
 <title>n1&#45;&gt;n2</title>
-<path fill="none" stroke="#27679b" stroke-width="3" d="M433.06,-280.29C444.49,-280.29 456.16,-280.29 467.53,-280.29"/>
-<polygon fill="#27679b" stroke="#27679b" stroke-width="3" points="467.39,-284.49 479.39,-280.29 467.39,-276.09 467.39,-284.49"/>
+<path fill="none" stroke="#27679b" stroke-width="3" d="M373.5,-269.3C384.88,-269.3 396.9,-269.3 408.84,-269.3"/>
+<polygon fill="#27679b" stroke="#27679b" stroke-width="3" points="408.46,-273.5 420.46,-269.3 408.46,-265.1 408.46,-273.5"/>
 </g>
 <g id="node4" class="node">
 <title>n3</title>
-<path fill="#e2eef8" stroke="#27679b" stroke-width="3" d="M861.84,-319.89C861.84,-319.89 694.68,-319.89 694.68,-319.89 688.68,-319.89 682.68,-313.89 682.68,-307.89 682.68,-307.89 682.68,-252.69 682.68,-252.69 682.68,-246.69 688.68,-240.69 694.68,-240.69 694.68,-240.69 861.84,-240.69 861.84,-240.69 867.84,-240.69 873.84,-246.69 873.84,-252.69 873.84,-252.69 873.84,-307.89 873.84,-307.89 873.84,-313.89 867.84,-319.89 861.84,-319.89"/>
-<text xml:space="preserve" text-anchor="middle" x="778.26" y="-271.29" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Image kecil</text>
+<path fill="#e2eef8" stroke="#27679b" stroke-width="3" d="M822.81,-308.9C822.81,-308.9 645.6,-308.9 645.6,-308.9 639.6,-308.9 633.6,-302.9 633.6,-296.9 633.6,-296.9 633.6,-241.7 633.6,-241.7 633.6,-235.7 639.6,-229.7 645.6,-229.7 645.6,-229.7 822.81,-229.7 822.81,-229.7 828.81,-229.7 834.81,-235.7 834.81,-241.7 834.81,-241.7 834.81,-296.9 834.81,-296.9 834.81,-302.9 828.81,-308.9 822.81,-308.9"/>
+<text xml:space="preserve" text-anchor="middle" x="734.21" y="-260.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Small image</text>
 </g>
 <g id="edge3" class="edge">
 <title>n2&#45;&gt;n3</title>
-<path fill="none" stroke="#27679b" stroke-width="3" d="M630.57,-280.29C641.58,-280.29 653.16,-280.29 664.78,-280.29"/>
-<polygon fill="#27679b" stroke="#27679b" stroke-width="3" points="664.65,-284.49 676.65,-280.29 664.65,-276.09 664.65,-284.49"/>
+<path fill="none" stroke="#27679b" stroke-width="3" d="M581.42,-269.3C592.54,-269.3 604.18,-269.3 615.87,-269.3"/>
+<polygon fill="#27679b" stroke="#27679b" stroke-width="3" points="615.83,-273.5 627.83,-269.3 615.83,-265.1 615.83,-273.5"/>
 </g>
 </g>
 </svg>
