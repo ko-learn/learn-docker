@@ -1,0 +1,78 @@
+---
+title: Environment dan Healthcheck
+description: Memisahkan konfigurasi dari file compose dengan file env, memakai healthcheck agar service menunggu database benar-benar siap, dan menjaga rahasia tetap di luar git.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+File compose yang dipakai tim harus bisa dibaca semua orang, tapi password database nggak boleh ikut di-commit. Bab ini menunjukkan cara memisahkan keduanya, dan cara memastikan service benar-benar siap sebelum dipakai.
+
+## Konfigurasi di luar file compose
+
+Compose membaca file `.env` di folder yang sama dan mengisi variabel yang kamu tulis sebagai `${NAMA}`. Dengan begitu file compose cuma berisi rujukan, dan nilai aslinya ada di `.env` yang masuk `.gitignore`. Sediakan juga `.env.example` berisi nama variabel dengan nilai contoh, supaya anggota tim baru tahu apa yang harus diisi.
+
+```text title=".env.example"
+POSTGRES_PASSWORD=change-me
+API_PORT=3000
+```
+
+```yaml title="Compose"
+services:
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:${API_PORT:-3000}:3000"
+    environment:
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/toko
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+```
+
+Bentuk `${API_PORT:-3000}` memberi nilai bawaan, dan `${POSTGRES_PASSWORD:?pesan}` menolak menjalankan compose bila variabelnya kosong. Sintaksnya sama dengan di shell. Perintah `docker compose config` menampilkan hasil akhir setelah semua variabel terisi, berguna untuk memeriksa tanpa menjalankan apa pun.
+
+## Healthcheck dan urutan start
+
+`depends_on` saja hanya menunggu container lain dimulai, bukan siap. Database butuh beberapa detik untuk menerima koneksi, dan API yang menyambung terlalu cepat akan gagal. Healthcheck memecahkannya: Docker menjalankan sebuah perintah secara berkala, dan menandai service `healthy` bila perintah itu berhasil. Lalu `depends_on` dengan `condition: service_healthy` menunggu tanda itu.
+
+```yaml title="Compose"
+services:
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:17
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+```
+
+```text title="Output"
+NAME         IMAGE         STATUS
+toko-db-1    postgres:17   Up 12 seconds (healthy)
+toko-api-1   toko-api      Up 6 seconds
+```
+
+Status `(healthy)` muncul setelah `pg_isready` berhasil, dan baru sesudah itu API dijalankan. Tanpa ini, aplikasi sering crash saat start pertama, lalu "sembuh sendiri" setelah restart, yang membingungkan.
+
+## Rahasia dan git
+
+Pastikan `.env` ada di `.gitignore`, dan jalankan `git status` untuk memastikan ia nggak terlacak. Kalau rahasia sudah terlanjur di-commit, menghapus file nggak cukup karena riwayat git masih menyimpannya. Anggap rahasia itu bocor dan ganti nilainya.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Pastikan agent menulis `.env.example` dengan nilai palsu, bukan menyalin `.env` asli. Jalankan `git check-ignore .env` (harus mencetak `.env`) dan `docker compose config | grep -i password` untuk melihat apakah ada rahasia yang tertulis keras di file compose.
+</Aside>
+
+## Ringkasan
+
+- File compose memakai `${VAR}` dan membaca nilainya dari `.env` yang di-ignore git.
+- `${VAR:-bawaan}` memberi nilai bawaan, dan `${VAR:?pesan}` menolak nilai kosong.
+- Healthcheck bersama `condition: service_healthy` membuat service menunggu dependensi benar-benar siap.
+- Sediakan `.env.example`, dan ganti rahasia yang terlanjur masuk git.

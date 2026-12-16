@@ -1,0 +1,61 @@
+---
+title: Debugging Container
+description: Menyelidiki container yang gagal start atau berperilaku aneh dengan docker logs, inspect, exec, dan melihat exit code, lengkap dengan penyebab paling umum.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Container yang langsung berhenti terasa membingungkan, karena nggak ada layar untuk diamati. Tapi Docker menyimpan petunjuk yang cukup, dan urutan pemeriksaannya selalu sama.
+
+## Mulai dari status dan log
+
+Langkah pertama ialah melihat statusnya dengan `docker ps -a`, karena container yang berhenti tetap tercatat di sana. Kolom STATUS memuat exit code: `Exited (0)` berarti selesai normal, dan angka lain berarti gagal. Lalu baca keluarannya dengan `docker logs`, yang menampilkan pesan error terakhir dari aplikasi.
+
+```bash title="Docker"
+docker ps -a --filter name=api
+docker logs --tail 5 api
+```
+
+```text title="Output"
+CONTAINER ID   IMAGE         STATUS                     NAMES
+8c7d6e5f4a3b   toko-api:1.0  Exited (1) 6 seconds ago   api
+Error: connect ECONNREFUSED 127.0.0.1:5432
+    at TCPConnectWrap.afterConnect (node:net:1555:16)
+```
+
+Pesan itu menunjuk akar masalah: aplikasi mencoba menyambung ke database di `127.0.0.1`, padahal di dalam container `127.0.0.1` ialah container itu sendiri. Nama host database seharusnya `db`, nama service di network yang sama. Ini salah satu penyebab paling sering.
+
+## Memeriksa konfigurasi
+
+`docker inspect` menampilkan konfigurasi lengkap dalam JSON. Dengan `--format` kamu bisa mengambil bagian tertentu, misalnya exit code, environment, atau mount.
+
+```bash title="Docker"
+docker inspect api --format '{{.State.ExitCode}} {{.State.OOMKilled}}'
+docker inspect api --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{"\n"}}{{end}}'
+```
+
+```text title="Output"
+137 true
+/home/kamu/toko/data -> /app/data
+```
+
+Exit code 137 dengan `OOMKilled true` berarti container dihentikan karena kehabisan memori. Solusinya menaikkan batas `--memory` atau memperbaiki kebocoran memori di aplikasi. Exit code 139 menandakan crash (segfault), dan 143 berarti dihentikan lewat `docker stop`.
+
+## Masuk dan mencoba sendiri
+
+Kalau container masih hidup, `docker exec -it api sh` membukakan shell di dalamnya, lalu kamu bisa memeriksa file, variabel, dan koneksi. Kalau container langsung mati sebelum sempat dimasuki, jalankan image yang sama dengan entrypoint yang diganti: `docker run --rm -it --entrypoint sh toko-api:1.0`. Dari sana kamu bisa menjalankan perintah start secara manual dan melihat errornya langsung.
+
+Penyebab lain yang sering muncul: file yang lupa disalin ke image (cek `.dockerignore`), port yang sudah dipakai di mesinmu, dan perbedaan izin file pada bind mount. Periksa satu per satu, dari yang paling mudah dicek.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Saat agent bilang "container sudah jalan", minta ia menunjukkan `docker ps` dan `docker logs --tail 20`. Cek bahwa STATUS-nya `Up`, bukan `Restarting` atau `Exited`. Kalau ia memperbaiki dengan menambah `--privileged` atau mengganti user ke root, itu tanda ia menghindari akar masalah.
+</Aside>
+
+## Ringkasan
+
+- Mulai dari `docker ps -a` untuk melihat status dan exit code, lalu `docker logs` untuk pesan error.
+- Exit code 137 dengan OOMKilled berarti kehabisan memori, dan 143 berarti dihentikan lewat `docker stop`.
+- `docker inspect --format` mengambil bagian konfigurasi, dan `--entrypoint sh` memeriksa container yang langsung mati.
+- Waspadai perbaikan yang melonggarkan keamanan alih-alih memperbaiki penyebabnya.

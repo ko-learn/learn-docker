@@ -1,0 +1,59 @@
+---
+title: Sandbox untuk AI Agent
+description: Menjalankan AI agent atau kode yang belum dipercaya di dalam container terbatas, dengan folder proyek saja, tanpa rahasia, jaringan dibatasi, dan sumber daya dibatasi.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Agent yang bisa menjalankan perintah punya kemampuan sebesar user yang menjalankannya. Kalau ia berjalan langsung di laptopmu, perintah salah satu saja bisa menghapus folder home atau membaca kunci SSH. Container memberi batas: agent hanya bisa merusak apa yang kamu izinkan.
+
+## Prinsip sandbox
+
+Sandbox yang baik membatasi empat hal. Pertama, file: hanya folder proyek yang terlihat. Kedua, rahasia: nggak ada kunci cloud atau `.env` produksi di dalamnya. Ketiga, jaringan: ditutup atau dibatasi ke yang perlu. Keempat, sumber daya: ada batas memori dan CPU, supaya program yang lepas kendali nggak menghabiskan mesinmu.
+
+Perhatikan bahwa sandbox bukan jaminan mutlak. Container berbagi kernel dengan host, jadi untuk kode yang benar-benar berbahaya perlu lapisan tambahan seperti VM. Tapi untuk agent yang kamu percaya dengan pengawasan, container terbatas sudah memotong sebagian besar risiko sehari-hari.
+
+## Contoh perintah terbatas
+
+Perintah di bawah menjalankan shell di folder proyek dengan semua batas tadi. Opsi `--user` memakai ID pengguna kamu supaya file hasilnya bukan milik root, `--memory` dan `--cpus` membatasi sumber daya, dan `--pids-limit` mencegah fork bomb.
+
+```bash title="Docker"
+docker run --rm -it \
+  --network none \
+  --read-only --tmpfs /tmp \
+  --cap-drop ALL --security-opt no-new-privileges \
+  --memory 1g --cpus 2 --pids-limit 256 \
+  --user "$(id -u):$(id -g)" \
+  -v "$PWD":/work -w /work \
+  node:22-alpine sh
+```
+
+```text title="Output"
+/work $ ls
+package.json  src  test
+/work $ wget -q -T 2 -O- https://example.com
+wget: bad address 'example.com'
+/work $ cat ~/.ssh/id_rsa
+cat: can't open '/home/.ssh/id_rsa': No such file or directory
+```
+
+Di dalam, agent melihat folder proyek, nggak bisa menjangkau internet, dan nggak menemukan kunci SSH-mu karena folder home nggak dipasang. Kalau ia merusak sesuatu di `/work`, git di mesinmu bisa memulihkannya.
+
+## Melonggarkan seperlunya
+
+Banyak pekerjaan nyata butuh internet, misalnya `npm install`. Pendekatan yang baik ialah dua tahap: pasang dependensi dengan jaringan terbuka lebih dulu, lalu jalankan agent atau tes dengan `--network none`. Kalau agent butuh memanggil API, buka hanya itu, misalnya lewat proxy yang hanya mengizinkan domain tertentu.
+
+Jangan pernah memasang `/var/run/docker.sock` ke sandbox. Soket itu memberi kendali penuh atas Docker di mesinmu, sehingga container bisa membuat container lain dengan hak apa pun, dan sandbox jadi percuma.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Sebelum menjalankan agent dalam container, periksa lima hal di perintahmu: `-v` hanya folder proyek, nggak ada `--privileged`, nggak ada `docker.sock`, ada `--network none` atau jaringan terbatas, dan ada batas `--memory`. Setelah selesai, baca `git status` untuk melihat apa yang berubah.
+</Aside>
+
+## Ringkasan
+
+- Sandbox membatasi file, rahasia, jaringan, dan sumber daya yang bisa disentuh agent.
+- Pasang hanya folder proyek, buang capability, dan pakai `--network none` bila bisa.
+- Batasi `--memory`, `--cpus`, dan `--pids-limit` agar program lepas kendali nggak merusak mesin.
+- Jangan memasang `docker.sock` atau memakai `--privileged` di sandbox.

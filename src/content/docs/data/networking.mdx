@@ -1,0 +1,59 @@
+---
+title: Jaringan antar Container
+description: Cara container saling terhubung lewat network buatan dan nama service, perbedaan port yang dibuka ke host dengan port internal, dan membatasi akses jaringan.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Aplikasi jarang berdiri sendiri. API butuh database, dan database sebaiknya nggak bisa diakses sembarang orang. Jaringan Docker memungkinkan keduanya, dengan pengaturan yang perlu kamu pahami supaya nggak membuka lebih dari yang dibutuhkan.
+
+## Port yang dibuka dan port internal
+
+Secara bawaan, container punya jaringannya sendiri dan nggak bisa diakses dari luar. Opsi `-p HOST:CONTAINER` membuka satu port ke mesinmu. Pada `-p 8080:80`, port 80 di container bisa diakses lewat port 8080 di mesinmu. Port yang nggak dibuka tetap tertutup dari luar, tapi bisa diakses container lain di jaringan yang sama.
+
+Satu jebakan penting: `-p 5432:5432` membuka port itu di semua antarmuka mesinmu, jadi komputer lain di jaringan wifi yang sama bisa menyambung ke database-mu. Kalau hanya kamu yang perlu mengakses, tulis `-p 127.0.0.1:5432:5432`.
+
+## Network buatan dan nama service
+
+Container di network buatan bisa saling memanggil lewat nama container, karena Docker menyediakan DNS internal. Kamu nggak perlu mencari alamat IP, dan nggak perlu membuka port database ke mesinmu sama sekali.
+
+```bash title="Docker"
+docker network create toko-net
+docker run -d --name db --network toko-net -e POSTGRES_PASSWORD=dev postgres:17
+docker run --rm --network toko-net postgres:17 pg_isready -h db
+```
+
+```text title="Output"
+toko-net
+f0e1d2c3b4a5...
+db:5432 - accepting connections
+```
+
+Container pertama bernama `db` dan nggak membuka port apa pun ke mesinmu. Container kedua tetap bisa menjangkaunya dengan menyebut `-h db`, karena keduanya ada di `toko-net`. Dari luar, database ini nggak terlihat.
+
+## Membatasi akses keluar
+
+Container yang dijalankan dengan jaringan bawaan bisa mengakses internet. Untuk pekerjaan yang nggak butuh internet, seperti menjalankan tes atau membaca kode, kamu bisa mematikannya sepenuhnya dengan `--network none`. Container itu nggak bisa mengunduh apa pun dan nggak bisa mengirim data keluar.
+
+```bash title="Docker"
+docker run --rm --network none alpine wget -q -T 3 -O- https://example.com
+```
+
+```text title="Output"
+wget: bad address 'example.com'
+```
+
+Kegagalan itu justru yang diinginkan. Kalau sebuah program berperilaku buruk, ia nggak punya jalan untuk mengirim file atau rahasia ke luar.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Cari `-p` dengan angka saja (tanpa `127.0.0.1:`) pada database atau layanan internal, dan minta diganti. Untuk pekerjaan agent yang nggak perlu internet, tambahkan `--network none`. Periksa dengan `docker ps` kolom PORTS, apakah ada `0.0.0.0:` yang nggak kamu harapkan.
+</Aside>
+
+## Ringkasan
+
+- `-p HOST:CONTAINER` membuka port ke mesinmu, dan tanpa `127.0.0.1:` ia terbuka ke seluruh jaringan.
+- Container di network buatan saling memanggil lewat nama, tanpa membuka port ke host.
+- `--network none` memutus akses jaringan sepenuhnya.
+- Buka port seminimal mungkin dan hanya ke 127.0.0.1 bila cukup.

@@ -1,0 +1,74 @@
+---
+title: Image Kecil dengan Multi-stage
+description: Memperkecil ukuran image dengan multi-stage build, memilih base image slim atau alpine, dan memindai kerentanan, supaya permukaan serangan lebih sempit dan unduhan lebih cepat.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Image yang besar lambat diunduh, lama dimulai, dan membawa banyak program yang nggak pernah dipakai saat aplikasi berjalan. Setiap program ekstra ialah celah potensial. Image kecil lebih cepat sekaligus lebih aman.
+
+## Build dan runtime itu berbeda
+
+Untuk aplikasi yang perlu dikompilasi, seperti TypeScript atau Go, kamu butuh kompiler, pustaka pengembangan, dan banyak alat saat build. Tapi saat berjalan, yang dibutuhkan hanya hasil kompilasinya. Multi-stage build memisahkan dua fase itu dalam satu Dockerfile: tahap pertama membangun, tahap kedua hanya menyalin hasilnya.
+
+```dockerfile title="Dockerfile"
+FROM node:22 AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM node:22-alpine
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+COPY --from=build /app/dist ./dist
+USER node
+CMD ["node", "dist/server.js"]
+```
+
+Tahap `build` memakai image Node penuh dan memasang semua dependensi, termasuk yang untuk pengembangan. Tahap akhir mulai dari image alpine yang jauh lebih kecil, memasang hanya dependensi produksi, dan menyalin folder `dist` dari tahap pertama dengan `COPY --from=build`. Semua isi tahap pertama dibuang dari image akhir.
+
+## Membandingkan ukuran
+
+Hasilnya mudah dilihat dengan `docker image ls`. Ukuran sebenarnya bergantung pada aplikasimu, tapi selisihnya biasanya besar.
+
+```bash title="Docker"
+docker image ls toko-api
+```
+
+```text title="Output"
+REPOSITORY   TAG      IMAGE ID       SIZE
+toko-api     single   5e4d3c2b1a09   1.12GB
+toko-api     multi    7a6b5c4d3e2f   184MB
+```
+
+Selisih lebih dari lima kali lipat bukan hal aneh. Pilihan base image ikut berpengaruh: `-alpine` dan `-slim` lebih kecil daripada versi penuh, dengan catatan alpine memakai pustaka C yang berbeda dan kadang menimbulkan masalah pada modul native.
+
+## Memindai kerentanan
+
+Image kecil memang mengurangi risiko, tapi paket yang tersisa tetap bisa punya celah yang sudah diketahui. Pemindai seperti `docker scout cves` atau Trivy membaca isi image dan mencocokkannya dengan basis data kerentanan. Jalankan sebelum image dipakai sungguhan, dan perbarui base image secara berkala karena celah baru terus ditemukan.
+
+```bash title="Docker"
+docker scout cves toko-api:multi --only-severity critical,high
+```
+
+```text title="Output"
+    0C     2H     5M     3L  
+```
+
+Ringkasan itu menyebut jumlah kerentanan menurut tingkat keparahan: critical, high, medium, low. Fokus dulu ke critical dan high yang punya perbaikan tersedia.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Kalau agent membuat Dockerfile satu tahap untuk aplikasi yang dikompilasi, minta multi-stage. Bandingkan hasil `docker image ls` sebelum dan sesudah, dan jalankan pemindai. Periksa bahwa tahap akhir nggak menyalin `.env`, `.git`, atau folder `node_modules` pengembangan.
+</Aside>
+
+## Ringkasan
+
+- Multi-stage build memisahkan tahap build dari tahap runtime dalam satu Dockerfile.
+- `COPY --from=build` mengambil hanya hasil jadi, dan sisanya dibuang dari image akhir.
+- Base image `-slim` atau `-alpine` lebih kecil, tapi uji aplikasimu karena ada perbedaan pustaka.
+- Pindai image dengan `docker scout` atau Trivy, dan perbarui base image secara berkala.

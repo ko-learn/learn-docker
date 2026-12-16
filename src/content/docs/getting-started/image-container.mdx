@@ -1,0 +1,61 @@
+---
+title: Mengelola Image dan Container
+description: Perintah docker sehari-hari untuk mengunduh image, menjalankan, melihat, menghentikan, dan menghapus container, termasuk membaca log dan masuk ke dalamnya.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Beberapa perintah Docker cukup untuk hampir semua pekerjaan harian. Bab ini mengelompokkannya menurut tujuan, supaya kamu tahu mana yang aman dan mana yang menghapus sesuatu.
+
+## Menjalankan dan melihat
+
+`docker run` membuat container baru dari sebuah image dan langsung menjalankannya. Dua opsi paling sering: `-d` menjalankan di latar belakang (detached), dan `--name` memberi nama yang mudah diingat. Setelah itu `docker ps` menampilkan container yang sedang berjalan, dan `docker ps -a` menampilkan semuanya, termasuk yang sudah berhenti.
+
+```bash title="Docker"
+docker run -d --name web -p 8080:80 nginx:1.27
+docker ps
+```
+
+```text title="Output"
+CONTAINER ID   IMAGE        COMMAND                  STATUS         PORTS                  NAMES
+3f2a9c1d7e4b   nginx:1.27   "/docker-entrypoint.…"   Up 3 seconds   0.0.0.0:8080->80/tcp   web
+```
+
+Opsi `-p 8080:80` meneruskan port 8080 di mesinmu ke port 80 di dalam container. Sekarang `http://localhost:8080` menampilkan halaman nginx. Perhatikan tag `1.27` pada nama image: selalu sebut versi, karena tag `latest` bisa berubah isinya kapan saja.
+
+## Log, masuk, dan berhenti
+
+Untuk tahu apa yang terjadi di dalam, `docker logs web` menampilkan keluaran container, dan `docker logs -f web` mengikutinya terus. Untuk menjalankan perintah di container yang sedang hidup, pakai `docker exec`. Dengan `-it` kamu mendapat shell interaktif, berguna untuk memeriksa file atau menguji koneksi.
+
+```bash title="Docker"
+docker logs --tail 2 web
+docker exec -it web sh
+docker stop web
+docker rm web
+```
+
+```text title="Output"
+2026/12/01 10:00:01 [notice] 1#1: start worker processes
+2026/12/01 10:00:01 [notice] 1#1: start worker process 29
+web
+web
+```
+
+`docker stop` meminta container berhenti baik-baik, dan `docker rm` menghapusnya. Dua perintah itu mencetak nama container sebagai konfirmasi. Container yang sudah dihapus nggak bisa dipulihkan, dan semua data di lapisan tulisnya ikut hilang, kecuali kamu memakai volume (dibahas di bagian Data).
+
+## Membersihkan dengan hati-hati
+
+Image dan container yang menumpuk menghabiskan disk. `docker image ls` menampilkan image lokal, dan `docker rmi` menghapus satu image. Perintah `docker system prune` menghapus container berhenti, jaringan nganggur, dan image tanpa nama sekaligus, jadi baca peringatannya dan jangan menekan "y" tanpa membaca. Opsi `-a` pada prune menghapus lebih banyak lagi, dan `--volumes` menyentuh data, jadi dua opsi itu perlu kamu pikirkan dulu.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Cari `prune`, `rm -f`, dan `--volumes` pada perintah Docker dari agent. Minta ia menjalankan `docker ps -a` dan `docker volume ls` lebih dulu dan menjelaskan apa yang akan hilang. Pastikan juga tag image menyebut versi, bukan `latest`.
+</Aside>
+
+## Ringkasan
+
+- `docker run -d --name x -p A:B image` menjalankan container di latar belakang dengan port diteruskan.
+- `docker ps -a` menampilkan semua container, `docker logs` dan `docker exec -it` untuk menyelidiki.
+- `docker stop` lalu `docker rm` menghentikan dan menghapus container.
+- Sebut versi image, dan waspadai `prune` karena ia menghapus banyak sekaligus.

@@ -1,0 +1,69 @@
+---
+title: Dockerfile Dasar
+description: Menulis Dockerfile untuk aplikasi Node dengan FROM, WORKDIR, COPY, RUN, dan CMD, lalu membangun image dengan docker build dan menjalankannya.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Dockerfile ialah resep untuk membuat image: daftar langkah yang dijalankan Docker dari atas ke bawah. Dengan resep yang tertulis, siapa pun bisa membangun image yang sama, dan agent pun bisa membacanya untuk memahami cara aplikasi berjalan.
+
+## Resep untuk aplikasi Node
+
+Contoh berikut membungkus aplikasi Node kecil. Setiap baris ialah satu instruksi. `FROM` memilih image dasar. `WORKDIR` menentukan folder kerja di dalam image. `COPY` menyalin file dari mesinmu ke image. `RUN` menjalankan perintah saat image dibangun. `CMD` menentukan perintah yang dijalankan saat container menyala.
+
+```dockerfile title="Dockerfile"
+FROM node:22-alpine
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+COPY . .
+EXPOSE 3000
+CMD ["node", "server.js"]
+```
+
+Perhatikan urutannya: file `package.json` disalin dan dependensi dipasang sebelum seluruh kode disalin. Urutan itu bukan kebetulan, dan alasannya dijelaskan di bab layer dan cache. `EXPOSE` hanya dokumentasi tentang port yang dipakai aplikasi. Port benar-benar dibuka lewat `-p` saat menjalankan container.
+
+## Membangun dan menjalankan
+
+Dari folder yang berisi Dockerfile, `docker build` membaca resep itu dan menghasilkan image. Opsi `-t` memberi nama dan tag, dan titik di akhir berarti "pakai folder ini sebagai konteks".
+
+```bash title="Docker"
+docker build -t toko-api:1.0 .
+docker run --rm -p 3000:3000 toko-api:1.0
+```
+
+```text title="Output"
+[+] Building 12.4s (9/9) FINISHED
+ => [1/5] FROM docker.io/library/node:22-alpine
+ => [2/5] WORKDIR /app
+ => [3/5] COPY package.json package-lock.json ./
+ => [4/5] RUN npm ci --omit=dev
+ => [5/5] COPY . .
+ => exporting to image
+Server listening on port 3000
+```
+
+Setiap langkah dibangun berurutan, dan hasil akhirnya ialah image bernama `toko-api:1.0`. Setelah itu container bisa dijalankan di mesin mana pun yang punya Docker, tanpa perlu memasang Node dulu.
+
+## CMD, ENTRYPOINT, dan bentuk array
+
+`CMD` sebaiknya ditulis sebagai array JSON seperti `["node", "server.js"]`. Bentuk ini menjalankan program langsung, sehingga menerima sinyal berhenti dengan benar. Bentuk teks biasa membungkus perintah dalam shell, dan sinyal bisa nggak sampai ke aplikasimu. Hasilnya `docker stop` menunggu sepuluh detik lalu memaksa berhenti.
+
+Kamu juga bisa menimpa `CMD` saat menjalankan: `docker run toko-api:1.0 node --version` menjalankan perintah itu sebagai pengganti server.
+
+## File .dockerignore
+
+`COPY . .` menyalin semuanya, termasuk `node_modules`, `.git`, dan `.env`. File `.dockerignore` berisi daftar yang dikecualikan, dengan format seperti `.gitignore`. Tanpanya, rahasia di `.env` bisa tertanam di image, dan siapa pun yang mendapat image itu bisa membacanya.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Saat agent membuat Dockerfile, periksa tiga hal: image dasar menyebut versi (bukan `latest`), `.dockerignore` ada dan memuat `.env` serta `.git`, dan nggak ada rahasia di baris `ENV` atau `RUN`. Jalankan `docker history toko-api:1.0` untuk melihat isi tiap layer.
+</Aside>
+
+## Ringkasan
+
+- Dockerfile ialah resep yang dibaca Docker dari atas ke bawah untuk membuat image.
+- `FROM`, `WORKDIR`, `COPY`, `RUN`, dan `CMD` ialah instruksi yang paling sering dipakai.
+- `docker build -t nama:tag .` membangun image dari folder saat ini.
+- Tulis `CMD` sebagai array JSON, dan selalu siapkan `.dockerignore`.

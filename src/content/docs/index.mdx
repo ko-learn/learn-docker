@@ -1,0 +1,229 @@
+---
+title: Learn Docker
+description: "Belajar Docker dalam bahasa Indonesia: image, container, Dockerfile, volume, network, Compose, image kecil dan aman, serta sandbox untuk AI agent."
+template: splash
+hero:
+  tagline: Container memberi agent ruang kerja terisolasi dan lingkungan yang bisa diulang. Pelajari dari image sampai Compose.
+  image:
+    file: ../../assets/hero.svg
+    alt: ""
+  actions:
+    - text: Mulai belajar
+      link: getting-started/what-is-container/
+      icon: right-arrow
+    - text: Langsung ke Sandbox Agent
+      link: agent/sandbox/
+      variant: minimal
+---
+
+import { Icon } from '@astrojs/starlight/components';
+
+<div class="home-stats">
+	<div><strong>12</strong><span>bab pendek</span></div>
+	<div><strong>6</strong><span>bagian materi</span></div>
+	<div><strong>23</strong><span>blok kode untuk dicoba</span></div>
+</div>
+
+## Isi materi
+
+<div class="home-chapters">
+
+<section class="chap" data-section="getting-started" data-total="2">
+<img class="chap__art" src="sections/getting-started.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Mulai
+
+<p class="chap__desc">Apa itu container, image, dan menjalankan container pertama.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Mulai">
+<form method="dialog" class="chap__dialog-head"><strong>Mulai</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="getting-started/what-is-container/" title="Memahami container sebagai proses terisolasi yang berbagi kernel dengan mesin host, bedanya dengan virtual machine, dan kenapa container cocok untuk menjalankan agent.">Apa Itu Container</a><small>4 mnt</small></li>
+<li><a href="getting-started/image-container/" title="Perintah docker sehari-hari untuk mengunduh image, menjalankan, melihat, menghentikan, dan menghapus container, termasuk membaca log dan masuk ke dalamnya.">Mengelola Image dan Container</a><small>3 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+<section class="chap" data-section="image" data-total="2">
+<img class="chap__art" src="sections/image.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Image
+
+<p class="chap__desc">Menulis Dockerfile dan memahami layer serta cache.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Image">
+<form method="dialog" class="chap__dialog-head"><strong>Image</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="image/dockerfile-basics/" title="Menulis Dockerfile untuk aplikasi Node dengan FROM, WORKDIR, COPY, RUN, dan CMD, lalu membangun image dengan docker build dan menjalankannya.">Dockerfile Dasar</a><small>3 mnt</small></li>
+<li><a href="image/layers-cache/" title="Memahami bahwa setiap instruksi Dockerfile membuat layer yang di-cache, cara menyusun urutan instruksi supaya build cepat, dan kapan cache perlu dilewati.">Layer dan Build Cache</a><small>4 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+<section class="chap" data-section="data" data-total="2">
+<img class="chap__art" src="sections/data.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Data dan Jaringan
+
+<p class="chap__desc">Volume untuk data dan network antar container.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Data dan Jaringan">
+<form method="dialog" class="chap__dialog-head"><strong>Data dan Jaringan</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="data/volumes/" title="Menyimpan data di luar container dengan named volume dan bind mount, kapan memakai masing-masing, dan risiko memasang folder mesinmu ke dalam container.">Volume dan Data</a><small>3 mnt</small></li>
+<li><a href="data/networking/" title="Cara container saling terhubung lewat network buatan dan nama service, perbedaan port yang dibuka ke host dengan port internal, dan membatasi akses jaringan.">Jaringan antar Container</a><small>3 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+<section class="chap" data-section="compose" data-total="2">
+<img class="chap__art" src="sections/compose.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Compose
+
+<p class="chap__desc">Menjalankan beberapa service dengan satu file.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Compose">
+<form method="dialog" class="chap__dialog-head"><strong>Compose</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="compose/compose-basics/" title="Menjalankan beberapa container sekaligus dengan satu file compose, mendefinisikan service, port, volume, dan urutan start, lalu mengelolanya dengan docker compose up dan down.">Compose Dasar</a><small>3 mnt</small></li>
+<li><a href="compose/compose-env-health/" title="Memisahkan konfigurasi dari file compose dengan file env, memakai healthcheck agar service menunggu database benar-benar siap, dan menjaga rahasia tetap di luar git.">Environment dan Healthcheck</a><small>3 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+<section class="chap" data-section="secure" data-total="2">
+<img class="chap__art" src="sections/secure.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Aman
+
+<p class="chap__desc">Image kecil, user non-root, dan menjaga secret.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Aman">
+<form method="dialog" class="chap__dialog-head"><strong>Aman</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="secure/non-root-secrets/" title="Menjalankan container sebagai user biasa, membuang capability yang nggak perlu, membuat filesystem read-only, dan menyuntikkan rahasia saat runtime tanpa menyimpannya di image.">Non-root dan Rahasia</a><small>3 mnt</small></li>
+<li><a href="secure/small-images/" title="Memperkecil ukuran image dengan multi-stage build, memilih base image slim atau alpine, dan memindai kerentanan, supaya permukaan serangan lebih sempit dan unduhan lebih cepat.">Image Kecil dengan Multi-stage</a><small>3 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+<section class="chap" data-section="agent" data-total="2">
+<img class="chap__art" src="sections/agent.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Untuk Agent
+
+<p class="chap__desc">Sandbox untuk AI agent dan cara menyelidiki container.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Untuk Agent">
+<form method="dialog" class="chap__dialog-head"><strong>Untuk Agent</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="agent/sandbox/" title="Menjalankan AI agent atau kode yang belum dipercaya di dalam container terbatas, dengan folder proyek saja, tanpa rahasia, jaringan dibatasi, dan sumber daya dibatasi.">Sandbox untuk AI Agent</a><small>3 mnt</small></li>
+<li><a href="agent/debugging-container/" title="Menyelidiki container yang gagal start atau berperilaku aneh dengan docker logs, inspect, exec, dan melihat exit code, lengkap dengan penyebab paling umum.">Debugging Container</a><small>3 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+</div>
+
+<div class="home-sample">
+
+<div class="home-sample__text">
+
+## Seperti ini isi babnya
+
+Tiap bab berisi contoh yang bisa dijalankan, lengkap dengan output.
+
+<a class="sample-link" href="data/networking/">Dari bab Jaringan antar Container</a>
+
+</div>
+
+<div class="hero-term"><div class="hero-term__bar"><span>terminal</span></div><pre>{"docker run --rm --network none alpine \\\nwget -q -T 3 -O- https://example.com"}</pre><pre>{"wget: bad address 'example.com'"}</pre></div>
+
+</div>
+
+## Cocok untuk siapa
+
+<div class="fit">
+<div><Icon name="open-book" /><strong>Cocok untuk</strong><ul><li>Developer yang ingin lingkungan kerja yang bisa diulang</li><li>Yang ingin mengisolasi AI agent</li><li>Pemula container</li></ul></div>
+<div><Icon name="setting" /><strong>Perlu disiapkan</strong><ul><li>Docker Desktop atau Docker Engine</li><li>Terminal dasar</li><li>Contoh perintah ditandai karena bergantung pada mesinmu</li></ul></div>
+<div><Icon name="approve-check" /><strong>Setelah selesai</strong><ul><li>Bisa menulis Dockerfile dan Compose</li><li>Bisa membuat image kecil dan aman</li><li>Bisa menyiapkan sandbox untuk agent</li></ul></div>
+</div>
+
+## Jalur belajar
+
+<ol class="path">
+<li><strong>Mulai</strong><span><a href="getting-started/what-is-container/">Apa Itu Container</a><a href="getting-started/image-container/">Mengelola Image dan Container</a></span></li>
+<li><strong>Image</strong><span><a href="image/dockerfile-basics/">Dockerfile Dasar</a><a href="image/layers-cache/">Layer dan Build Cache</a></span></li>
+<li><strong>Data dan Jaringan</strong><span><a href="data/volumes/">Volume dan Data</a><a href="data/networking/">Jaringan antar Container</a></span></li>
+<li><strong>Compose</strong><span><a href="compose/compose-basics/">Compose Dasar</a><a href="compose/compose-env-health/">Environment dan Healthcheck</a></span></li>
+<li><strong>Aman</strong><span><a href="secure/non-root-secrets/">Non-root dan Rahasia</a><a href="secure/small-images/">Image Kecil dengan Multi-stage</a></span></li>
+<li><strong>Untuk Agent</strong><span><a href="agent/sandbox/">Sandbox untuk AI Agent</a><a href="agent/debugging-container/">Debugging Container</a></span></li>
+</ol>
+
+## Cara belajar di sini
+
+<div class="how">
+<div><Icon name="document" /><strong>Bab pendek</strong><span>Rata-rata 3 menit per bab</span></div>
+<div><Icon name="laptop" /><strong>Bisa dicoba</strong><span>Contoh jalan di komputermu</span></div>
+<div><Icon name="approve-check" /><strong>Output dicek</strong><span>Cocokkan hasil baris demi baris</span></div>
+<div><Icon name="star" /><strong>Progres tersimpan</strong><span>Centang bab di browsermu</span></div>
+</div>
+
+## Pertanyaan umum
+
+<div class="faq">
+<details>
+<summary>Perlu Docker terpasang?</summary>
+<p>Untuk mencoba contoh, ya. Membaca bab tetap bisa tanpa Docker.</p>
+</details>
+<details>
+<summary>Apakah output dicek otomatis?</summary>
+<p>Belum. Contoh Docker bergantung pada mesinmu, jadi ditandai sebagai contoh dan bukan hasil yang diverifikasi mesin.</p>
+</details>
+<details>
+<summary>Kapan perlu Kubernetes?</summary>
+<p>Setelah Compose terasa sempit. Lanjutkan ke Learn Kubernetes.</p>
+</details>
+</div>
+
+<div class="cta">
+<div><strong>Mulai dari bab 1</strong><span>Apa Itu Container</span></div>
+<a href="getting-started/what-is-container/">Buka bab</a>
+</div>

@@ -1,0 +1,74 @@
+---
+title: Compose Dasar
+description: Menjalankan beberapa container sekaligus dengan satu file compose, mendefinisikan service, port, volume, dan urutan start, lalu mengelolanya dengan docker compose up dan down.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Menjalankan API, database, dan cache dengan tiga perintah `docker run` panjang cepat jadi melelahkan dan rawan salah ketik. Docker Compose memindahkan semuanya ke satu file yang bisa dibaca, disimpan di git, dan dijalankan dengan satu perintah.
+
+## Satu file untuk seluruh sistem
+
+File compose ditulis dalam YAML. Di bawah `services`, setiap service ialah satu container. Kunci `image` atau `build` menentukan asal image, `ports` membuka port, `volumes` memasang data, dan `depends_on` mengatur urutan start. Nama service otomatis jadi nama host di jaringan bersama, jadi API bisa menyambung ke database lewat `db`.
+
+```yaml title="Compose"
+services:
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      DATABASE_URL: postgres://postgres:dev@db:5432/toko
+    depends_on:
+      - db
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: dev
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+
+volumes:
+  dbdata:
+```
+
+Perhatikan bahwa database nggak membuka port apa pun ke host, karena hanya API yang perlu menjangkaunya. Port API juga dibatasi ke `127.0.0.1`. Volume `dbdata` dideklarasikan di bawah dan dipakai oleh `db`.
+
+## Perintah sehari-hari
+
+`docker compose up -d` membangun image bila perlu, membuat network dan volume, lalu menjalankan semua service di latar belakang. `docker compose ps` menampilkan statusnya, dan `docker compose logs -f api` mengikuti log satu service. Untuk berhenti, `docker compose down` menghentikan dan menghapus container serta network, tapi volume tetap aman.
+
+```bash title="Docker"
+docker compose up -d
+docker compose ps
+docker compose down
+```
+
+```text title="Output"
+ Container toko-db-1   Started
+ Container toko-api-1  Started
+NAME         IMAGE         STATUS         PORTS
+toko-api-1   toko-api      Up 4 seconds   127.0.0.1:3000->3000/tcp
+toko-db-1    postgres:17   Up 5 seconds   5432/tcp
+ Container toko-api-1  Removed
+ Container toko-db-1   Removed
+```
+
+Kolom PORTS menegaskan bahwa Postgres hanya terdengar di dalam network, dan API terbuka ke localhost. Nama project (`toko`) diambil dari nama folder.
+
+## Hati-hati dengan down -v
+
+Opsi `-v` pada `docker compose down` ikut menghapus volume, dan itu berarti seluruh data database hilang. Jalankan perintah itu hanya ketika kamu memang ingin memulai dari nol. Hal serupa berlaku untuk `docker compose rm -v`.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Sebelum menyetujui `docker compose down -v` atau perubahan pada bagian `volumes`, tanyakan data apa yang tersimpan di sana. Periksa juga bahwa file compose buatan agent nggak memakai `latest`, nggak membuka port database ke seluruh jaringan, dan nggak menulis rahasia produksi langsung di file.
+</Aside>
+
+## Ringkasan
+
+- File compose mendefinisikan beberapa service, port, volume, dan urutan start dalam satu YAML.
+- Nama service jadi nama host di jaringan bersama, jadi API memanggil database lewat `db`.
+- `docker compose up -d`, `ps`, `logs`, dan `down` mengelola siklus hidupnya.
+- `down -v` menghapus volume dan datanya, jadi gunakan dengan sadar.

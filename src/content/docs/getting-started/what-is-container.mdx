@@ -1,0 +1,52 @@
+---
+title: Apa Itu Container
+description: Memahami container sebagai proses terisolasi yang berbagi kernel dengan mesin host, bedanya dengan virtual machine, dan kenapa container cocok untuk menjalankan agent.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+"Di mesinku jalan, di mesinmu nggak" ialah keluhan lama yang jadi alasan container dibuat. Container membungkus program bersama semua yang dibutuhkannya, sehingga ia berjalan sama di mana pun. Buat kamu yang memakai AI agent, ada manfaat lain: container memberi ruang kerja yang bisa dibuang.
+
+## Container bukan mesin virtual
+
+Mesin virtual (VM) menjalankan sistem operasi lengkap di atas perangkat keras tiruan. Hasilnya berat: gigabita disk, dan butuh menit untuk menyala. Container jauh lebih ringan karena nggak membawa sistem operasi sendiri. Ia ialah proses biasa di mesin host, yang diisolasi oleh fitur kernel Linux supaya hanya melihat file, jaringan, dan proses miliknya sendiri.
+
+Akibatnya, container menyala dalam hitungan detik, dan puluhan bisa berjalan bersamaan di laptop. Di Windows dan macOS, Docker Desktop menjalankan satu VM Linux kecil di belakang layar, dan semua container berbagi VM itu.
+
+## Tiga istilah dasar
+
+Image ialah paket yang dibaca saja: sistem file lengkap berisi program, pustaka, dan konfigurasi. Container ialah image yang sedang berjalan, dengan satu lapisan tulis tambahan di atasnya. Registry ialah tempat menyimpan dan mengunduh image, dan yang paling umum ialah Docker Hub. Satu image bisa menjalankan banyak container, seperti satu resep bisa dipakai memasak berkali-kali.
+
+Contoh di bawah menjalankan container paling sederhana. Perintah ini bergantung pada mesinmu dan koneksi internet, jadi hanya ditampilkan sebagai gambaran.
+
+```bash title="Docker"
+docker run --rm alpine echo "halo dari dalam container"
+```
+
+```text title="Output"
+Unable to find image 'alpine:latest' locally
+latest: Pulling from library/alpine
+Status: Downloaded newer image for alpine:latest
+halo dari dalam container
+```
+
+Docker mengunduh image `alpine` (distribusi Linux kecil sekitar 8 MB) kalau belum ada, menjalankan `echo` di dalamnya, lalu container berhenti. Opsi `--rm` menghapus container sesudah selesai, sehingga nggak ada sisa.
+
+## Isolasi, bukan kotak kedap
+
+Container terisolasi, tapi bukan brankas. Kernel dipakai bersama, jadi celah di kernel bisa berdampak ke semua container. Container juga punya akses yang kamu berikan: folder yang dipasang, port yang dibuka, dan variabel environment. Container yang dijalankan dengan akses ke seluruh folder home praktis nggak lebih aman daripada program biasa.
+
+Karena itu pengaturan saat menjalankan container sama pentingnya dengan container itu sendiri. Bab-bab berikutnya membahas pengaturan itu satu per satu.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Kalau agent menyarankan `docker run`, baca opsinya: `-v` memasang folder dari mesinmu, `-p` membuka port, `--privileged` mencabut hampir semua isolasi. Pasang hanya folder proyek, dan tolak `--privileged` kecuali kamu paham betul alasannya.
+</Aside>
+
+## Ringkasan
+
+- Container ialah proses terisolasi yang berbagi kernel dengan host, jadi ringan dibanding VM.
+- Image ialah paket baca-saja, container ialah image yang sedang berjalan, registry ialah tempat menyimpan image.
+- `docker run --rm` menjalankan container sekali pakai tanpa meninggalkan sisa.
+- Isolasi container terbatas, dan akses yang kamu berikan lewat `-v` dan `-p` menentukan seberapa aman ia.

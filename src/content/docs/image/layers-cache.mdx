@@ -1,0 +1,65 @@
+---
+title: Layer dan Build Cache
+description: Memahami bahwa setiap instruksi Dockerfile membuat layer yang di-cache, cara menyusun urutan instruksi supaya build cepat, dan kapan cache perlu dilewati.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Build pertama sebuah image bisa memakan beberapa menit. Build kedua, tanpa perubahan, selesai dalam sekejap. Perbedaannya ialah cache, dan memahaminya menghemat waktu setiap hari.
+
+## Image tersusun dari layer
+
+Setiap instruksi `FROM`, `RUN`, `COPY` di Dockerfile menghasilkan satu layer, yaitu lapisan perubahan di atas layer sebelumnya. Layer disimpan dan bisa dipakai ulang. Saat kamu membangun lagi, Docker memeriksa tiap instruksi dari atas: kalau instruksinya dan file yang terlibat sama persis dengan build sebelumnya, ia memakai layer lama dari cache. Begitu satu instruksi berubah, layer itu dan semua layer sesudahnya dibangun ulang.
+
+Aturan "satu berubah, semua sesudahnya ikut" ialah kunci untuk menyusun Dockerfile yang cepat. Letakkan instruksi yang jarang berubah di atas, dan yang sering berubah di bawah.
+
+## Urutan yang benar
+
+Bandingkan dua susunan untuk aplikasi Node. Pada susunan pertama, seluruh kode disalin sebelum dependensi dipasang. Setiap kali kamu mengubah satu baris kode, layer `COPY . .` berubah, dan `npm install` ikut berjalan lagi dari nol.
+
+```dockerfile title="Lambat"
+FROM node:22-alpine
+WORKDIR /app
+COPY . .
+RUN npm ci
+CMD ["node", "server.js"]
+```
+
+Susunan kedua memisahkan keduanya. `package.json` dan `package-lock.json` disalin lebih dulu, lalu dependensi dipasang, baru sesudah itu kode disalin. Dependensi jarang berubah, jadi layer `npm ci` hampir selalu diambil dari cache.
+
+```dockerfile title="Cepat"
+FROM node:22-alpine
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+CMD ["node", "server.js"]
+```
+
+Hasilnya terlihat pada pesan build. Saat kamu hanya mengubah kode, langkah `npm ci` ditandai `CACHED`, dan build selesai dalam hitungan detik.
+
+```text title="Output"
+ => CACHED [2/5] WORKDIR /app
+ => CACHED [3/5] COPY package.json package-lock.json ./
+ => CACHED [4/5] RUN npm ci
+ => [5/5] COPY . .
+```
+
+## Jebakan pada cache
+
+Cache bisa menyesatkan dalam dua arah. Pertama, `RUN apt-get update` yang di-cache bisa memakai daftar paket yang sudah lama, jadi gabungkan dengan install dalam satu `RUN`. Kedua, perintah yang mengunduh sesuatu dari internet akan terus memakai hasil lama selama teks perintahnya sama. Kalau kamu perlu memaksa unduh ulang, jalankan `docker build --no-cache`, atau ubah teks perintahnya.
+
+Layer juga menyimpan semua yang pernah ditulis. File yang dihapus di layer berikutnya tetap ada di layer sebelumnya, jadi menghapus rahasia dengan `RUN rm` nggak membuatnya hilang dari image. Rahasia sebaiknya nggak pernah masuk ke layer sama sekali.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Kalau build terasa lambat terus, buka Dockerfile buatan agent dan cari `COPY . .` yang muncul sebelum `RUN npm ci` atau `pip install`. Pindahkan penyalinan file dependensi ke atas. Gunakan `docker history nama:tag` untuk melihat ukuran tiap layer.
+</Aside>
+
+## Ringkasan
+
+- Setiap instruksi Dockerfile membuat layer yang di-cache dan dipakai ulang bila nggak berubah.
+- Saat satu layer berubah, layer itu dan semua sesudahnya dibangun ulang.
+- Salin file dependensi dan pasang dulu, baru salin kode aplikasi.
+- Rahasia yang sempat masuk layer tetap ada di image walau dihapus kemudian.
