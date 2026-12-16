@@ -29,6 +29,8 @@ Image ini bekerja, tapi membawa kompiler, cache modul, dan kode sumber ke produc
 
 Multi-stage build memakai beberapa instruksi `FROM`. Tiap `FROM` memulai tahap baru. Tahap pertama diberi nama dengan `AS`, membangun aplikasi, lalu tahap terakhir menyalin hanya hasilnya dengan `COPY --from`.
 
+![Alur multi-stage build](../../../assets/diagrams/multi-stage.svg)
+
 ```dockerfile title="Dua tahap"
 FROM golang:1.23 AS build
 WORKDIR /src

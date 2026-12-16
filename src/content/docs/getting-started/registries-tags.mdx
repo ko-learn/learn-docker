@@ -30,6 +30,8 @@ Image resmi seperti `node` atau `nginx` ialah singkatan dari `docker.io/library/
 
 Alur dasarnya tiga langkah: bangun, beri tag dengan nama lengkap tujuan, lalu dorong ke registry. Sebelumnya kamu masuk dengan `docker login`.
 
+![Alur mengunggah image](../../../assets/diagrams/push-flow.svg)
+
 ```bash title="Docker"
 docker build -t toko-api:1.4.2 .
 docker tag toko-api:1.4.2 ghcr.io/tim-saya/toko-api:1.4.2

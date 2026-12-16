@@ -1,0 +1,43 @@
+<svg width="932pt" height="584pt"
+ viewBox="0.00 0.00 932.00 584.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 554.97)">
+<title>G</title>
+<text xml:space="preserve" text-anchor="middle" x="437.13" y="-10.6" font-family="Inter, Arial, sans-serif" font-size="22.00" fill="#555555">Hanya hasil akhir yang dibawa ke image</text>
+<g id="node1" class="node">
+<title>n0</title>
+<path fill="#e2eef8" stroke="#27679b" stroke-width="3" d="M182.52,-319.89C182.52,-319.89 12,-319.89 12,-319.89 6,-319.89 0,-313.89 0,-307.89 0,-307.89 0,-252.69 0,-252.69 0,-246.69 6,-240.69 12,-240.69 12,-240.69 182.52,-240.69 182.52,-240.69 188.52,-240.69 194.52,-246.69 194.52,-252.69 194.52,-252.69 194.52,-307.89 194.52,-307.89 194.52,-313.89 188.52,-319.89 182.52,-319.89"/>
+<text xml:space="preserve" text-anchor="middle" x="97.26" y="-271.29" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Tahap build</text>
+</g>
+<g id="node2" class="node">
+<title>n1</title>
+<path fill="#e2eef8" stroke="#27679b" stroke-width="3" d="M419.69,-319.89C419.69,-319.89 260.83,-319.89 260.83,-319.89 254.83,-319.89 248.83,-313.89 248.83,-307.89 248.83,-307.89 248.83,-252.69 248.83,-252.69 248.83,-246.69 254.83,-240.69 260.83,-240.69 260.83,-240.69 419.69,-240.69 419.69,-240.69 425.69,-240.69 431.69,-246.69 431.69,-252.69 431.69,-252.69 431.69,-307.89 431.69,-307.89 431.69,-313.89 425.69,-319.89 419.69,-319.89"/>
+<text xml:space="preserve" text-anchor="middle" x="340.26" y="-271.29" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Hasil biner</text>
+</g>
+<g id="edge1" class="edge">
+<title>n0&#45;&gt;n1</title>
+<path fill="none" stroke="#27679b" stroke-width="3" d="M195.94,-280.29C207.55,-280.29 219.46,-280.29 231.22,-280.29"/>
+<polygon fill="#27679b" stroke="#27679b" stroke-width="3" points="231.14,-284.49 243.14,-280.29 231.14,-276.09 231.14,-284.49"/>
+</g>
+<g id="node3" class="node">
+<title>n2</title>
+<path fill="#e2eef8" stroke="#27679b" stroke-width="3" d="M617.11,-337.89C617.11,-337.89 497.4,-337.89 497.4,-337.89 491.4,-337.89 485.4,-331.89 485.4,-325.89 485.4,-325.89 485.4,-234.69 485.4,-234.69 485.4,-228.69 491.4,-222.69 497.4,-222.69 497.4,-222.69 617.11,-222.69 617.11,-222.69 623.11,-222.69 629.11,-228.69 629.11,-234.69 629.11,-234.69 629.11,-325.89 629.11,-325.89 629.11,-331.89 623.11,-337.89 617.11,-337.89"/>
+<text xml:space="preserve" text-anchor="middle" x="557.26" y="-289.29" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Tahap</text>
+<text xml:space="preserve" text-anchor="middle" x="557.26" y="-253.29" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">runtime</text>
+</g>
+<g id="edge2" class="edge">
+<title>n1&#45;&gt;n2</title>
+<path fill="none" stroke="#27679b" stroke-width="3" d="M433.06,-280.29C444.49,-280.29 456.16,-280.29 467.53,-280.29"/>
+<polygon fill="#27679b" stroke="#27679b" stroke-width="3" points="467.39,-284.49 479.39,-280.29 467.39,-276.09 467.39,-284.49"/>
+</g>
+<g id="node4" class="node">
+<title>n3</title>
+<path fill="#e2eef8" stroke="#27679b" stroke-width="3" d="M861.84,-319.89C861.84,-319.89 694.68,-319.89 694.68,-319.89 688.68,-319.89 682.68,-313.89 682.68,-307.89 682.68,-307.89 682.68,-252.69 682.68,-252.69 682.68,-246.69 688.68,-240.69 694.68,-240.69 694.68,-240.69 861.84,-240.69 861.84,-240.69 867.84,-240.69 873.84,-246.69 873.84,-252.69 873.84,-252.69 873.84,-307.89 873.84,-307.89 873.84,-313.89 867.84,-319.89 861.84,-319.89"/>
+<text xml:space="preserve" text-anchor="middle" x="778.26" y="-271.29" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Image kecil</text>
+</g>
+<g id="edge3" class="edge">
+<title>n2&#45;&gt;n3</title>
+<path fill="none" stroke="#27679b" stroke-width="3" d="M630.57,-280.29C641.58,-280.29 653.16,-280.29 664.78,-280.29"/>
+<polygon fill="#27679b" stroke="#27679b" stroke-width="3" points="664.65,-284.49 676.65,-280.29 664.65,-276.09 664.65,-284.49"/>
+</g>
+</g>
+</svg>
