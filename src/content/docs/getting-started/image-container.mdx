@@ -1,19 +1,19 @@
 ---
-title: Mengelola Image dan Container
-description: Perintah docker sehari-hari untuk mengunduh image, menjalankan, melihat, menghentikan, dan menghapus container, termasuk membaca log dan masuk ke dalamnya.
+title: "Managing Images and Containers"
+description: "The everyday docker commands for pulling images, running, listing, stopping, and removing containers, including reading logs and getting inside."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Beberapa perintah Docker cukup untuk hampir semua pekerjaan harian. Bab ini mengelompokkannya menurut tujuan, supaya kamu tahu mana yang aman dan mana yang menghapus sesuatu.
+A few Docker commands cover almost all daily work. This chapter groups them by purpose, so you know which ones are safe and which ones delete something.
 
-![Ilustrasi untuk bab Mengelola Image dan Container](../../../assets/chapter-art/getting-started-image-container.svg)
+![Illustration for the chapter Managing Images and Containers](../../../assets/chapter-art/getting-started-image-container.svg)
 
-## Menjalankan dan melihat
+## Running and looking
 
-`docker run` membuat container baru dari sebuah image dan langsung menjalankannya. Dua opsi paling sering: `-d` menjalankan di latar belakang (detached), dan `--name` memberi nama yang mudah diingat. Setelah itu `docker ps` menampilkan container yang sedang berjalan, dan `docker ps -a` menampilkan semuanya, termasuk yang sudah berhenti.
+`docker run` creates a new container from an image and starts it right away. The two most common options: `-d` runs it in the background (detached), and `--name` gives it a name that is easy to remember. After that, `docker ps` lists the containers that are running, and `docker ps -a` lists all of them, including the ones that have stopped.
 
 ```bash title="Docker"
 docker run -d --name web -p 8080:80 nginx:1.27
@@ -25,11 +25,11 @@ CONTAINER ID   IMAGE        COMMAND                  STATUS         PORTS       
 3f2a9c1d7e4b   nginx:1.27   "/docker-entrypoint.…"   Up 3 seconds   0.0.0.0:8080->80/tcp   web
 ```
 
-Opsi `-p 8080:80` meneruskan port 8080 di mesinmu ke port 80 di dalam container. Sekarang `http://localhost:8080` menampilkan halaman nginx. Perhatikan tag `1.27` pada nama image: selalu sebut versi, karena tag `latest` bisa berubah isinya kapan saja.
+The option `-p 8080:80` forwards port 8080 on your machine to port 80 inside the container. Now `http://localhost:8080` shows the nginx page. Notice the tag `1.27` on the image name: always name a version, because the contents of the `latest` tag can change at any time.
 
-## Log, masuk, dan berhenti
+## Logs, getting in, and stopping
 
-Untuk tahu apa yang terjadi di dalam, `docker logs web` menampilkan keluaran container, dan `docker logs -f web` mengikutinya terus. Untuk menjalankan perintah di container yang sedang hidup, pakai `docker exec`. Dengan `-it` kamu mendapat shell interaktif, berguna untuk memeriksa file atau menguji koneksi.
+To know what is happening inside, `docker logs web` shows the container's output, and `docker logs -f web` keeps following it. To run a command in a container that is alive, use `docker exec`. With `-it` you get an interactive shell, useful for checking files or testing a connection.
 
 ```bash title="Docker"
 docker logs --tail 2 web
@@ -45,19 +45,19 @@ web
 web
 ```
 
-`docker stop` meminta container berhenti baik-baik, dan `docker rm` menghapusnya. Dua perintah itu mencetak nama container sebagai konfirmasi. Container yang sudah dihapus nggak bisa dipulihkan, dan semua data di lapisan tulisnya ikut hilang, kecuali kamu memakai volume (dibahas di bagian Data).
+`docker stop` asks the container to stop politely, and `docker rm` deletes it. Those two commands print the container's name as confirmation. A container that has been deleted can't be restored, and everything in its writable layer goes with it, unless you used a volume (covered in the Data section).
 
-## Membersihkan dengan hati-hati
+## Cleaning up carefully
 
-Image dan container yang menumpuk menghabiskan disk. `docker image ls` menampilkan image lokal, dan `docker rmi` menghapus satu image. Perintah `docker system prune` menghapus container berhenti, jaringan nganggur, dan image tanpa nama sekaligus, jadi baca peringatannya dan jangan menekan "y" tanpa membaca. Opsi `-a` pada prune menghapus lebih banyak lagi, dan `--volumes` menyentuh data, jadi dua opsi itu perlu kamu pikirkan dulu.
+Images and containers that pile up eat disk. `docker image ls` lists local images, and `docker rmi` deletes one image. The command `docker system prune` deletes stopped containers, idle networks, and unnamed images all at once, so read the warning and don't press "y" without reading. The option `-a` on prune deletes even more, and `--volumes` touches data, so think about those two options first.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Cari `prune`, `rm -f`, dan `--volumes` pada perintah Docker dari agent. Minta ia menjalankan `docker ps -a` dan `docker volume ls` lebih dulu dan menjelaskan apa yang akan hilang. Pastikan juga tag image menyebut versi, bukan `latest`.
+<Aside type="tip" title="If an AI agent does the work">
+Look for `prune`, `rm -f`, and `--volumes` in an agent's Docker commands. Ask it to run `docker ps -a` and `docker volume ls` first and explain what would be lost. Also make sure the image tag names a version, not `latest`.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- `docker run -d --name x -p A:B image` menjalankan container di latar belakang dengan port diteruskan.
-- `docker ps -a` menampilkan semua container, `docker logs` dan `docker exec -it` untuk menyelidiki.
-- `docker stop` lalu `docker rm` menghentikan dan menghapus container.
-- Sebut versi image, dan waspadai `prune` karena ia menghapus banyak sekaligus.
+- `docker run -d --name x -p A:B image` starts a container in the background with a port forwarded.
+- `docker ps -a` lists all containers, and `docker logs` and `docker exec -it` help you investigate.
+- `docker stop` then `docker rm` stops and deletes a container.
+- Name the image version, and be wary of `prune` because it deletes a lot at once.

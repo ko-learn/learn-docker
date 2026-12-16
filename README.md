@@ -1,6 +1,6 @@
 # Learn Docker
 
-An Indonesian-language website: Container dan Compose. Each chapter provides a concise explanation, small runnable examples together with their expected output, and a summary.
+An English-language website: Container dan Compose. Each chapter provides a concise explanation, small runnable examples together with their expected output, and a summary.
 
 Built with [Astro](https://astro.build) and [Starlight](https://starlight.astro.build). The site is published at https://ko-learn.github.io/learn-docker/.
 
@@ -23,12 +23,12 @@ The lessons are located in `src/content/docs/`, with one folder per section:
 
 | Folder | Topics |
 |---|---|
-| `getting-started/` | Apa Itu Container, Mengelola Image dan Container, Registry dan Tag Image |
-| `image/` | Dockerfile Dasar, Layer dan Build Cache, Multi-stage Build, Build Context dan .dockerignore |
-| `data/` | Volume dan Data, Jaringan antar Container, Mencadangkan dan Memulihkan Volume, Log dan Pemantauan Container |
-| `compose/` | Compose Dasar, Environment dan Healthcheck, Profil dan Berkas Override di Compose |
-| `secure/` | Non-root dan Rahasia, Image Kecil dengan Multi-stage, Memindai Kerentanan Image |
-| `agent/` | Sandbox untuk AI Agent, Debugging Container, Lingkungan Kerja Terisolasi untuk Agent |
+| `getting-started/` | What Is a Container, Managing Images and Containers, Registries and Image Tags |
+| `image/` | Dockerfile Basics, Layers and the Build Cache, Multi-stage Builds, Build Context and .dockerignore |
+| `data/` | Volumes and Data, Networking Between Containers, Backing Up and Restoring Volumes, Container Logs and Monitoring |
+| `compose/` | Compose Basics, Environment and Healthchecks, Profiles and Override Files in Compose |
+| `secure/` | Non-root and Secrets, Small Images with Multi-stage Builds, Scanning Images for Vulnerabilities |
+| `agent/` | A Sandbox for AI Agents, Debugging a Container, An Isolated Workspace for Agents |
 
 The order of chapters in the sidebar is controlled by `sidebar.order` in each file's frontmatter.
 

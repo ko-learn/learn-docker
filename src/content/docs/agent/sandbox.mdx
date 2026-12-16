@@ -1,25 +1,25 @@
 ---
-title: Sandbox untuk AI Agent
-description: Menjalankan AI agent atau kode yang belum dipercaya di dalam container terbatas, dengan folder proyek saja, tanpa rahasia, jaringan dibatasi, dan sumber daya dibatasi.
+title: "A Sandbox for AI Agents"
+description: "Run an AI agent or untrusted code in a restricted container, with only the project folder, no secrets, a limited network, and limited resources."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Agent yang bisa menjalankan perintah punya kemampuan sebesar user yang menjalankannya. Kalau ia berjalan langsung di laptopmu, perintah salah satu saja bisa menghapus folder home atau membaca kunci SSH. Container memberi batas: agent hanya bisa merusak apa yang kamu izinkan.
+An agent that can run commands has as much power as the user who runs it. If it runs straight on your laptop, a single bad command can delete your home folder or read your SSH key. A container sets a boundary: the agent can only damage what you allow.
 
-![Ilustrasi untuk bab Sandbox untuk AI Agent](../../../assets/chapter-art/agent-sandbox.svg)
+![Illustration for the chapter A Sandbox for AI Agents](../../../assets/chapter-art/agent-sandbox.svg)
 
-## Prinsip sandbox
+## The principle of a sandbox
 
-Sandbox yang baik membatasi empat hal. Pertama, file: hanya folder proyek yang terlihat. Kedua, rahasia: nggak ada kunci cloud atau `.env` produksi di dalamnya. Ketiga, jaringan: ditutup atau dibatasi ke yang perlu. Keempat, sumber daya: ada batas memori dan CPU, supaya program yang lepas kendali nggak menghabiskan mesinmu.
+A good sandbox limits four things. First, files: only the project folder is visible. Second, secrets: no cloud keys or production `.env` inside. Third, the network: closed, or limited to what is needed. Fourth, resources: there is a memory and CPU limit, so a program that runs out of control can't use up your machine.
 
-Perhatikan bahwa sandbox bukan jaminan mutlak. Container berbagi kernel dengan host, jadi untuk kode yang benar-benar berbahaya perlu lapisan tambahan seperti VM. Tapi untuk agent yang kamu percaya dengan pengawasan, container terbatas sudah memotong sebagian besar risiko sehari-hari.
+Notice that a sandbox isn't an absolute guarantee. A container shares the kernel with the host, so for truly hostile code you need an extra layer like a VM. But for an agent you trust, under supervision, a restricted container already removes most of the everyday risk.
 
-## Contoh perintah terbatas
+## An example of a restricted command
 
-Perintah di bawah menjalankan shell di folder proyek dengan semua batas tadi. Opsi `--user` memakai ID pengguna kamu supaya file hasilnya bukan milik root, `--memory` dan `--cpus` membatasi sumber daya, dan `--pids-limit` mencegah fork bomb.
+The command below runs a shell in the project folder with all those limits. The option `--user` uses your own user ID so the resulting files aren't owned by root, `--memory` and `--cpus` limit resources, and `--pids-limit` prevents a fork bomb.
 
 ```bash title="Docker"
 docker run --rm -it \
@@ -41,21 +41,21 @@ wget: bad address 'example.com'
 cat: can't open '/home/.ssh/id_rsa': No such file or directory
 ```
 
-Di dalam, agent melihat folder proyek, nggak bisa menjangkau internet, dan nggak menemukan kunci SSH-mu karena folder home nggak dipasang. Kalau ia merusak sesuatu di `/work`, git di mesinmu bisa memulihkannya.
+Inside, the agent sees the project folder, can't reach the internet, and can't find your SSH key because the home folder isn't mounted. If it breaks something in `/work`, git on your machine can restore it.
 
-## Melonggarkan seperlunya
+## Loosening only as needed
 
-Banyak pekerjaan nyata butuh internet, misalnya `npm install`. Pendekatan yang baik ialah dua tahap: pasang dependensi dengan jaringan terbuka lebih dulu, lalu jalankan agent atau tes dengan `--network none`. Kalau agent butuh memanggil API, buka hanya itu, misalnya lewat proxy yang hanya mengizinkan domain tertentu.
+Plenty of real work needs the internet, for example `npm install`. A good approach has two steps: install the dependencies first with the network open, then run the agent or the tests with `--network none`. If the agent needs to call an API, open only that, for example through a proxy that only allows certain domains.
 
-Jangan pernah memasang `/var/run/docker.sock` ke sandbox. Soket itu memberi kendali penuh atas Docker di mesinmu, sehingga container bisa membuat container lain dengan hak apa pun, dan sandbox jadi percuma.
+Never mount `/var/run/docker.sock` into a sandbox. That socket gives full control over Docker on your machine, so the container can start other containers with any rights, and the sandbox is pointless.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Sebelum menjalankan agent dalam container, periksa lima hal di perintahmu: `-v` hanya folder proyek, nggak ada `--privileged`, nggak ada `docker.sock`, ada `--network none` atau jaringan terbatas, dan ada batas `--memory`. Setelah selesai, baca `git status` untuk melihat apa yang berubah.
+<Aside type="tip" title="If an AI agent does the work">
+Before running an agent in a container, check five things in your command: `-v` is only the project folder, there is no `--privileged`, there is no `docker.sock`, there is `--network none` or a restricted network, and there is a `--memory` limit. When it is done, read `git status` to see what changed.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Sandbox membatasi file, rahasia, jaringan, dan sumber daya yang bisa disentuh agent.
-- Pasang hanya folder proyek, buang capability, dan pakai `--network none` bila bisa.
-- Batasi `--memory`, `--cpus`, dan `--pids-limit` agar program lepas kendali nggak merusak mesin.
-- Jangan memasang `docker.sock` atau memakai `--privileged` di sandbox.
+- A sandbox limits the files, secrets, network, and resources an agent can touch.
+- Mount only the project folder, drop capabilities, and use `--network none` when you can.
+- Limit `--memory`, `--cpus`, and `--pids-limit` so a runaway program doesn't damage the machine.
+- Don't mount `docker.sock` or use `--privileged` in a sandbox.

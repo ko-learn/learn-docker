@@ -1,68 +1,68 @@
 ---
-title: Mencadangkan dan Memulihkan Volume
-description: Membuat salinan isi volume Docker dengan container sementara dan tar, memulihkannya ke volume baru, dan mencadangkan database dengan cara yang konsisten.
+title: "Backing Up and Restoring Volumes"
+description: "Make a copy of the contents of a Docker volume with a temporary container and tar, restore it into a new volume, and back up a database in a consistent way."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Volume menjaga data tetap ada saat container dihapus, tapi itu bukan cadangan. Kalau disk rusak, volume ikut hilang. Cadangan ialah salinan di tempat lain yang bisa kamu pulihkan.
+A volume keeps data around when a container is deleted, but that isn't a backup. If the disk breaks, the volume goes with it. A backup is a copy somewhere else that you can restore.
 
-![Ilustrasi untuk bab Mencadangkan dan Memulihkan Volume](../../../assets/chapter-art/data-backup-volumes.svg)
+![Illustration for the chapter Backing Up and Restoring Volumes](../../../assets/chapter-art/data-backup-volumes.svg)
 
-## Volume bukan cadangan
+## A volume is not a backup
 
-Volume ialah penyimpanan yang dikelola Docker di mesin yang sama. Ia melindungi dari container yang dihapus atau diganti, tapi nggak dari disk yang rusak, server yang hilang, atau perintah `docker volume rm` yang keliru. Cadangan yang nyata disimpan di luar mesin itu.
+A volume is storage managed by Docker on the same machine. It protects against a container being deleted or replaced, but not against a broken disk, a lost server, or a mistaken `docker volume rm`. A real backup is kept outside that machine.
 
-## Mencadangkan isi volume
+## Backing up the contents of a volume
 
-Volume nggak bisa langsung dibuka dari host dengan mudah. Caranya memakai container sementara yang memasang volume itu dan folder cadangan, lalu mengemas isinya dengan `tar`.
+A volume can't easily be opened directly from the host. The way to do it is a temporary container that mounts that volume and a backup folder, then packs the contents with `tar`.
 
 ```bash title="Docker"
 docker run --rm \
-  -v data-toko:/data:ro \
+  -v data-shop:/data:ro \
   -v "$PWD":/backup \
-  alpine tar -czf /backup/data-toko-2026-01-15.tar.gz -C /data .
+  alpine tar -czf /backup/data-shop-2026-01-15.tar.gz -C /data .
 ```
 
-Volume `data-toko` dipasang sebagai `/data` dengan `:ro`, hanya-baca, supaya proses cadangan nggak bisa merusak sumbernya. Folder saat ini dipasang sebagai `/backup`, tempat arsip ditulis. Setelah selesai, container sementara dihapus oleh `--rm`.
+The volume `data-shop` is mounted as `/data` with `:ro`, read-only, so the backup process can't damage the source. The current folder is mounted as `/backup`, where the archive is written. When it is done, the temporary container is removed by `--rm`.
 
-## Memulihkan ke volume
+## Restoring into a volume
 
-Pemulihan memakai pola yang sama dengan arah dibalik: buat volume baru, lalu ekstrak arsip ke dalamnya.
+Restoring uses the same pattern in the other direction: create a new volume, then extract the archive into it.
 
 ```bash title="Docker"
-docker volume create data-toko-pulih
+docker volume create data-shop-restored
 docker run --rm \
-  -v data-toko-pulih:/data \
+  -v data-shop-restored:/data \
   -v "$PWD":/backup:ro \
-  alpine tar -xzf /backup/data-toko-2026-01-15.tar.gz -C /data
+  alpine tar -xzf /backup/data-shop-2026-01-15.tar.gz -C /data
 ```
 
-Memulihkan ke volume baru, bukan menimpa yang lama, memberimu kesempatan memeriksa hasilnya sebelum beralih. Kalau sudah yakin, ubah service agar memakai volume yang baru.
+Restoring into a new volume, rather than overwriting the old one, gives you a chance to check the result before switching over. Once you are sure, change the service to use the new volume.
 
-## Database butuh perlakuan khusus
+## Databases need special treatment
 
-Menyalin berkas database saat ia sedang berjalan bisa menghasilkan salinan yang rusak, karena data sedang ditulis di tengah proses. Untuk database, pakai alat bawaannya yang menghasilkan keadaan konsisten.
+Copying a database's files while it is running can produce a broken copy, because data is being written halfway through. For a database, use its own tool that produces a consistent state.
 
 ```bash title="Docker"
-docker compose exec -T db pg_dump -U postgres toko > toko-2026-01-15.sql
+docker compose exec -T db pg_dump -U postgres shop > shop-2026-01-15.sql
 ```
 
-Perintah `pg_dump` menghasilkan berkas SQL yang konsisten dan bisa dimuat kembali dengan `psql`. Untuk MySQL ada `mysqldump`, dan untuk MongoDB ada `mongodump`. Cadangan tingkat berkas hanya aman kalau databasenya dihentikan dulu.
+The command `pg_dump` produces a consistent SQL file that can be loaded back with `psql`. For MySQL there is `mysqldump`, and for MongoDB there is `mongodump`. A file-level backup is only safe if the database is stopped first.
 
-## Otomatis dan teruji
+## Automated and tested
 
-Cadangan manual gampang terlupa. Jadwalkan dengan cron atau CI, simpan di lokasi terpisah, dan beri tanggal pada nama berkas. Yang paling sering terlewat: menguji pemulihan. Cadangan yang nggak pernah dicoba dipulihkan baru terbukti rusak saat kamu sangat membutuhkannya. Jadwalkan latihan pemulihan secara berkala ke volume uji.
+A manual backup is easy to forget. Schedule it with cron or CI, keep it in a separate location, and put the date in the file name. The thing most often missed: testing the restore. A backup that has never been restored turns out to be broken only when you need it most. Schedule a restore drill into a test volume now and then.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Kalau agent bilang data sudah dicadangkan, minta lokasi arsipnya dan daftar isinya dengan `tar -tzf`. Jangan percaya sebelum kamu melihat berkasnya, dan jangan biarkan ia menjalankan `docker volume rm` atau `docker compose down -v` tanpa persetujuan.
+<Aside type="tip" title="If an AI agent does the work">
+If an agent says the data has been backed up, ask for the location of the archive and its listing with `tar -tzf`. Don't believe it until you have seen the file, and don't let it run `docker volume rm` or `docker compose down -v` without approval.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Volume melindungi dari penghapusan container, tapi bukan dari kehilangan disk, jadi tetap perlu cadangan.
-- Cadangkan dengan container sementara yang memasang volume (hanya-baca) dan mengemasnya dengan `tar`.
-- Pulihkan ke volume baru dan periksa sebelum beralih.
-- Untuk database pakai `pg_dump` atau setara, dan uji pemulihan secara berkala.
+- A volume protects against a container being deleted, but not against losing the disk, so you still need a backup.
+- Back up with a temporary container that mounts the volume (read-only) and packs it with `tar`.
+- Restore into a new volume and check it before switching over.
+- For a database use `pg_dump` or the equivalent, and test the restore regularly.

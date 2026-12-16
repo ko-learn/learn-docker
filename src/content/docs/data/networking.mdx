@@ -1,43 +1,43 @@
 ---
-title: Jaringan antar Container
-description: Cara container saling terhubung lewat network buatan dan nama service, perbedaan port yang dibuka ke host dengan port internal, dan membatasi akses jaringan.
+title: "Networking Between Containers"
+description: "How containers connect to each other through a user-defined network and service names, the difference between ports opened to the host and internal ports, and limiting network access."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Aplikasi jarang berdiri sendiri. API butuh database, dan database sebaiknya nggak bisa diakses sembarang orang. Jaringan Docker memungkinkan keduanya, dengan pengaturan yang perlu kamu pahami supaya nggak membuka lebih dari yang dibutuhkan.
+An application rarely stands alone. An API needs a database, and the database shouldn't be reachable by just anyone. Docker networks make both possible, with settings you need to understand so you don't open more than necessary.
 
-![Ilustrasi untuk bab Jaringan antar Container](../../../assets/chapter-art/data-networking.svg)
+![Illustration for the chapter Networking Between Containers](../../../assets/chapter-art/data-networking.svg)
 
-## Port yang dibuka dan port internal
+## Published ports and internal ports
 
-Secara bawaan, container punya jaringannya sendiri dan nggak bisa diakses dari luar. Opsi `-p HOST:CONTAINER` membuka satu port ke mesinmu. Pada `-p 8080:80`, port 80 di container bisa diakses lewat port 8080 di mesinmu. Port yang nggak dibuka tetap tertutup dari luar, tapi bisa diakses container lain di jaringan yang sama.
+By default, a container has its own network and can't be reached from outside. The option `-p HOST:CONTAINER` opens one port to your machine. With `-p 8080:80`, port 80 in the container can be reached through port 8080 on your machine. A port that isn't published stays closed to the outside, but other containers on the same network can reach it.
 
-Satu jebakan penting: `-p 5432:5432` membuka port itu di semua antarmuka mesinmu, jadi komputer lain di jaringan wifi yang sama bisa menyambung ke database-mu. Kalau hanya kamu yang perlu mengakses, tulis `-p 127.0.0.1:5432:5432`.
+One important trap: `-p 5432:5432` opens that port on all of your machine's interfaces, so another computer on the same wifi can connect to your database. If only you need access, write `-p 127.0.0.1:5432:5432`.
 
-## Network buatan dan nama service
+## User-defined networks and service names
 
-Container di network buatan bisa saling memanggil lewat nama container, karena Docker menyediakan DNS internal. Kamu nggak perlu mencari alamat IP, dan nggak perlu membuka port database ke mesinmu sama sekali.
+Containers on a user-defined network can call each other by container name, because Docker provides an internal DNS. You don't have to look up IP addresses, and you don't have to open the database port to your machine at all.
 
 ```bash title="Docker"
-docker network create toko-net
-docker run -d --name db --network toko-net -e POSTGRES_PASSWORD=dev postgres:17
-docker run --rm --network toko-net postgres:17 pg_isready -h db
+docker network create shop-net
+docker run -d --name db --network shop-net -e POSTGRES_PASSWORD=dev postgres:17
+docker run --rm --network shop-net postgres:17 pg_isready -h db
 ```
 
 ```text title="Output"
-toko-net
+shop-net
 f0e1d2c3b4a5...
 db:5432 - accepting connections
 ```
 
-Container pertama bernama `db` dan nggak membuka port apa pun ke mesinmu. Container kedua tetap bisa menjangkaunya dengan menyebut `-h db`, karena keduanya ada di `toko-net`. Dari luar, database ini nggak terlihat.
+The first container is named `db` and doesn't open any port to your machine. The second container can still reach it by using `-h db`, because both are on `shop-net`. From outside, this database is invisible.
 
-## Membatasi akses keluar
+## Limiting outbound access
 
-Container yang dijalankan dengan jaringan bawaan bisa mengakses internet. Untuk pekerjaan yang nggak butuh internet, seperti menjalankan tes atau membaca kode, kamu bisa mematikannya sepenuhnya dengan `--network none`. Container itu nggak bisa mengunduh apa pun dan nggak bisa mengirim data keluar.
+A container started with the default network can reach the internet. For work that doesn't need the internet, like running tests or reading code, you can turn it off completely with `--network none`. That container can't download anything and can't send data out.
 
 ```bash title="Docker"
 docker run --rm --network none alpine wget -q -T 3 -O- https://example.com
@@ -47,15 +47,15 @@ docker run --rm --network none alpine wget -q -T 3 -O- https://example.com
 wget: bad address 'example.com'
 ```
 
-Kegagalan itu justru yang diinginkan. Kalau sebuah program berperilaku buruk, ia nggak punya jalan untuk mengirim file atau rahasia ke luar.
+That failure is exactly what you want. If a program misbehaves, it has no way to send files or secrets out.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Cari `-p` dengan angka saja (tanpa `127.0.0.1:`) pada database atau layanan internal, dan minta diganti. Untuk pekerjaan agent yang nggak perlu internet, tambahkan `--network none`. Periksa dengan `docker ps` kolom PORTS, apakah ada `0.0.0.0:` yang nggak kamu harapkan.
+<Aside type="tip" title="If an AI agent does the work">
+Look for `-p` with only numbers (no `127.0.0.1:`) on a database or internal service, and ask for it to be changed. For agent work that doesn't need the internet, add `--network none`. Check the PORTS column of `docker ps` for any `0.0.0.0:` you didn't expect.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- `-p HOST:CONTAINER` membuka port ke mesinmu, dan tanpa `127.0.0.1:` ia terbuka ke seluruh jaringan.
-- Container di network buatan saling memanggil lewat nama, tanpa membuka port ke host.
-- `--network none` memutus akses jaringan sepenuhnya.
-- Buka port seminimal mungkin dan hanya ke 127.0.0.1 bila cukup.
+- `-p HOST:CONTAINER` opens a port to your machine, and without `127.0.0.1:` it is open to the whole network.
+- Containers on a user-defined network call each other by name, without opening ports to the host.
+- `--network none` cuts off network access completely.
+- Open as few ports as possible, and only to 127.0.0.1 when that is enough.

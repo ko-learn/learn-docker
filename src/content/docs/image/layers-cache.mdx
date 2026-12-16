@@ -1,27 +1,27 @@
 ---
-title: Layer dan Build Cache
-description: Memahami bahwa setiap instruksi Dockerfile membuat layer yang di-cache, cara menyusun urutan instruksi supaya build cepat, dan kapan cache perlu dilewati.
+title: "Layers and the Build Cache"
+description: "Understand that every Dockerfile instruction makes a cached layer, how to order the instructions so builds are fast, and when the cache has to be skipped."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Build pertama sebuah image bisa memakan beberapa menit. Build kedua, tanpa perubahan, selesai dalam sekejap. Perbedaannya ialah cache, dan memahaminya menghemat waktu setiap hari.
+The first build of an image can take several minutes. The second build, with no changes, finishes in a flash. The difference is the cache, and understanding it saves time every day.
 
-![Ilustrasi untuk bab Layer dan Build Cache](../../../assets/chapter-art/image-layers-cache.svg)
+![Illustration for the chapter Layers and the Build Cache](../../../assets/chapter-art/image-layers-cache.svg)
 
-## Image tersusun dari layer
+## An image is made of layers
 
-Setiap instruksi `FROM`, `RUN`, `COPY` di Dockerfile menghasilkan satu layer, yaitu lapisan perubahan di atas layer sebelumnya. Layer disimpan dan bisa dipakai ulang. Saat kamu membangun lagi, Docker memeriksa tiap instruksi dari atas: kalau instruksinya dan file yang terlibat sama persis dengan build sebelumnya, ia memakai layer lama dari cache. Begitu satu instruksi berubah, layer itu dan semua layer sesudahnya dibangun ulang.
+Each `FROM`, `RUN`, and `COPY` instruction in a Dockerfile produces one layer, a layer of changes on top of the previous layer. Layers are stored and can be reused. When you build again, Docker checks each instruction from the top: if the instruction and the files involved are exactly the same as in the previous build, it uses the old layer from the cache. As soon as one instruction changes, that layer and every layer after it are rebuilt.
 
-Aturan "satu berubah, semua sesudahnya ikut" ialah kunci untuk menyusun Dockerfile yang cepat. Letakkan instruksi yang jarang berubah di atas, dan yang sering berubah di bawah.
+The rule "when one changes, everything after it changes too" is the key to writing a fast Dockerfile. Put the instructions that rarely change at the top, and the ones that change often at the bottom.
 
-## Urutan yang benar
+## The right order
 
-Bandingkan dua susunan untuk aplikasi Node. Pada susunan pertama, seluruh kode disalin sebelum dependensi dipasang. Setiap kali kamu mengubah satu baris kode, layer `COPY . .` berubah, dan `npm install` ikut berjalan lagi dari nol.
+Compare two arrangements for a Node app. In the first, all the code is copied before the dependencies are installed. Every time you change one line of code, the `COPY . .` layer changes, and `npm install` runs again from scratch.
 
-```dockerfile title="Lambat"
+```dockerfile title="Slow"
 FROM node:22-alpine
 WORKDIR /app
 COPY . .
@@ -29,9 +29,9 @@ RUN npm ci
 CMD ["node", "server.js"]
 ```
 
-Susunan kedua memisahkan keduanya. `package.json` dan `package-lock.json` disalin lebih dulu, lalu dependensi dipasang, baru sesudah itu kode disalin. Dependensi jarang berubah, jadi layer `npm ci` hampir selalu diambil dari cache.
+The second arrangement separates the two. `package.json` and `package-lock.json` are copied first, then the dependencies are installed, and only after that is the code copied. Dependencies rarely change, so the `npm ci` layer almost always comes from the cache.
 
-```dockerfile title="Cepat"
+```dockerfile title="Fast"
 FROM node:22-alpine
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -40,7 +40,7 @@ COPY . .
 CMD ["node", "server.js"]
 ```
 
-Hasilnya terlihat pada pesan build. Saat kamu hanya mengubah kode, langkah `npm ci` ditandai `CACHED`, dan build selesai dalam hitungan detik.
+You can see the result in the build output. When you only change code, the `npm ci` step is marked `CACHED`, and the build finishes in seconds.
 
 ```text title="Output"
  => CACHED [2/5] WORKDIR /app
@@ -49,19 +49,19 @@ Hasilnya terlihat pada pesan build. Saat kamu hanya mengubah kode, langkah `npm 
  => [5/5] COPY . .
 ```
 
-## Jebakan pada cache
+## Traps in the cache
 
-Cache bisa menyesatkan dalam dua arah. Pertama, `RUN apt-get update` yang di-cache bisa memakai daftar paket yang sudah lama, jadi gabungkan dengan install dalam satu `RUN`. Kedua, perintah yang mengunduh sesuatu dari internet akan terus memakai hasil lama selama teks perintahnya sama. Kalau kamu perlu memaksa unduh ulang, jalankan `docker build --no-cache`, atau ubah teks perintahnya.
+The cache can mislead in two directions. First, a cached `RUN apt-get update` can use an old package list, so combine it with the install in a single `RUN`. Second, a command that downloads something from the internet will keep using the old result as long as the text of the command is the same. If you need to force a fresh download, run `docker build --no-cache`, or change the text of the command.
 
-Layer juga menyimpan semua yang pernah ditulis. File yang dihapus di layer berikutnya tetap ada di layer sebelumnya, jadi menghapus rahasia dengan `RUN rm` nggak membuatnya hilang dari image. Rahasia sebaiknya nggak pernah masuk ke layer sama sekali.
+Layers also keep everything that was ever written. A file deleted in a later layer is still there in an earlier layer, so deleting a secret with `RUN rm` doesn't remove it from the image. A secret should never go into a layer at all.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Kalau build terasa lambat terus, buka Dockerfile buatan agent dan cari `COPY . .` yang muncul sebelum `RUN npm ci` atau `pip install`. Pindahkan penyalinan file dependensi ke atas. Gunakan `docker history nama:tag` untuk melihat ukuran tiap layer.
+<Aside type="tip" title="If an AI agent does the work">
+If builds always feel slow, open the Dockerfile an agent wrote and look for a `COPY . .` that appears before `RUN npm ci` or `pip install`. Move the copying of the dependency files to the top. Use `docker history name:tag` to see the size of each layer.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Setiap instruksi Dockerfile membuat layer yang di-cache dan dipakai ulang bila nggak berubah.
-- Saat satu layer berubah, layer itu dan semua sesudahnya dibangun ulang.
-- Salin file dependensi dan pasang dulu, baru salin kode aplikasi.
-- Rahasia yang sempat masuk layer tetap ada di image walau dihapus kemudian.
+- Every Dockerfile instruction makes a layer that is cached and reused if it doesn't change.
+- When one layer changes, that layer and all the ones after it are rebuilt.
+- Copy the dependency files and install first, then copy the application code.
+- A secret that once got into a layer stays in the image even if it is deleted later.

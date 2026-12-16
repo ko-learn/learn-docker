@@ -1,19 +1,19 @@
 ---
-title: Dockerfile Dasar
-description: Menulis Dockerfile untuk aplikasi Node dengan FROM, WORKDIR, COPY, RUN, dan CMD, lalu membangun image dengan docker build dan menjalankannya.
+title: "Dockerfile Basics"
+description: "Write a Dockerfile for a Node app with FROM, WORKDIR, COPY, RUN, and CMD, then build an image with docker build and run it."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Dockerfile ialah resep untuk membuat image: daftar langkah yang dijalankan Docker dari atas ke bawah. Dengan resep yang tertulis, siapa pun bisa membangun image yang sama, dan agent pun bisa membacanya untuk memahami cara aplikasi berjalan.
+A Dockerfile is a recipe for making an image: a list of steps Docker runs from top to bottom. With a written recipe, anyone can build the same image, and an agent can read it to understand how the application runs.
 
-![Ilustrasi untuk bab Dockerfile Dasar](../../../assets/chapter-art/image-dockerfile-basics.svg)
+![Illustration for the chapter Dockerfile Basics](../../../assets/chapter-art/image-dockerfile-basics.svg)
 
-## Resep untuk aplikasi Node
+## A recipe for a Node app
 
-Contoh berikut membungkus aplikasi Node kecil. Setiap baris ialah satu instruksi. `FROM` memilih image dasar. `WORKDIR` menentukan folder kerja di dalam image. `COPY` menyalin file dari mesinmu ke image. `RUN` menjalankan perintah saat image dibangun. `CMD` menentukan perintah yang dijalankan saat container menyala.
+The example below wraps a small Node app. Each line is one instruction. `FROM` chooses the base image. `WORKDIR` sets the working folder inside the image. `COPY` copies files from your machine into the image. `RUN` runs a command while the image is being built. `CMD` sets the command that runs when the container starts.
 
 ```dockerfile title="Dockerfile"
 FROM node:22-alpine
@@ -25,15 +25,15 @@ EXPOSE 3000
 CMD ["node", "server.js"]
 ```
 
-Perhatikan urutannya: file `package.json` disalin dan dependensi dipasang sebelum seluruh kode disalin. Urutan itu bukan kebetulan, dan alasannya dijelaskan di bab layer dan cache. `EXPOSE` hanya dokumentasi tentang port yang dipakai aplikasi. Port benar-benar dibuka lewat `-p` saat menjalankan container.
+Notice the order: the `package.json` file is copied and the dependencies are installed before all the code is copied. That order isn't an accident, and the reason is explained in the layers and cache chapter. `EXPOSE` is only documentation about the port the app uses. The port is really opened through `-p` when you run the container.
 
-## Membangun dan menjalankan
+## Building and running
 
-Dari folder yang berisi Dockerfile, `docker build` membaca resep itu dan menghasilkan image. Opsi `-t` memberi nama dan tag, dan titik di akhir berarti "pakai folder ini sebagai konteks".
+From the folder that holds the Dockerfile, `docker build` reads that recipe and produces an image. The option `-t` gives it a name and tag, and the dot at the end means "use this folder as the context".
 
 ```bash title="Docker"
-docker build -t toko-api:1.0 .
-docker run --rm -p 3000:3000 toko-api:1.0
+docker build -t shop-api:1.0 .
+docker run --rm -p 3000:3000 shop-api:1.0
 ```
 
 ```text title="Output"
@@ -47,25 +47,25 @@ docker run --rm -p 3000:3000 toko-api:1.0
 Server listening on port 3000
 ```
 
-Setiap langkah dibangun berurutan, dan hasil akhirnya ialah image bernama `toko-api:1.0`. Setelah itu container bisa dijalankan di mesin mana pun yang punya Docker, tanpa perlu memasang Node dulu.
+Each step is built in order, and the final result is an image named `shop-api:1.0`. After that the container can run on any machine that has Docker, with no need to install Node first.
 
-## CMD, ENTRYPOINT, dan bentuk array
+## CMD, ENTRYPOINT, and the array form
 
-`CMD` sebaiknya ditulis sebagai array JSON seperti `["node", "server.js"]`. Bentuk ini menjalankan program langsung, sehingga menerima sinyal berhenti dengan benar. Bentuk teks biasa membungkus perintah dalam shell, dan sinyal bisa nggak sampai ke aplikasimu. Hasilnya `docker stop` menunggu sepuluh detik lalu memaksa berhenti.
+`CMD` should be written as a JSON array like `["node", "server.js"]`. This form runs the program directly, so it receives the stop signal properly. The plain text form wraps the command in a shell, and the signal may never reach your app. The result is that `docker stop` waits ten seconds and then forces it to stop.
 
-Kamu juga bisa menimpa `CMD` saat menjalankan: `docker run toko-api:1.0 node --version` menjalankan perintah itu sebagai pengganti server.
+You can also override `CMD` when running: `docker run shop-api:1.0 node --version` runs that command in place of the server.
 
-## File .dockerignore
+## The .dockerignore file
 
-`COPY . .` menyalin semuanya, termasuk `node_modules`, `.git`, dan `.env`. File `.dockerignore` berisi daftar yang dikecualikan, dengan format seperti `.gitignore`. Tanpanya, rahasia di `.env` bisa tertanam di image, dan siapa pun yang mendapat image itu bisa membacanya.
+`COPY . .` copies everything, including `node_modules`, `.git`, and `.env`. The `.dockerignore` file holds a list of what to leave out, in a format like `.gitignore`. Without it, the secrets in `.env` can get baked into the image, and anyone who gets that image can read them.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Saat agent membuat Dockerfile, periksa tiga hal: image dasar menyebut versi (bukan `latest`), `.dockerignore` ada dan memuat `.env` serta `.git`, dan nggak ada rahasia di baris `ENV` atau `RUN`. Jalankan `docker history toko-api:1.0` untuk melihat isi tiap layer.
+<Aside type="tip" title="If an AI agent does the work">
+When an agent writes a Dockerfile, check three things: the base image names a version (not `latest`), `.dockerignore` exists and lists `.env` and `.git`, and there are no secrets in an `ENV` or `RUN` line. Run `docker history shop-api:1.0` to see what each layer holds.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Dockerfile ialah resep yang dibaca Docker dari atas ke bawah untuk membuat image.
-- `FROM`, `WORKDIR`, `COPY`, `RUN`, dan `CMD` ialah instruksi yang paling sering dipakai.
-- `docker build -t nama:tag .` membangun image dari folder saat ini.
-- Tulis `CMD` sebagai array JSON, dan selalu siapkan `.dockerignore`.
+- A Dockerfile is a recipe that Docker reads from top to bottom to make an image.
+- `FROM`, `WORKDIR`, `COPY`, `RUN`, and `CMD` are the instructions used most.
+- `docker build -t name:tag .` builds an image from the current folder.
+- Write `CMD` as a JSON array, and always have a `.dockerignore`.

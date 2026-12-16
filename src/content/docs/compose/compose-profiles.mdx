@@ -1,19 +1,19 @@
 ---
-title: Profil dan Berkas Override di Compose
-description: Mengelompokkan service opsional dengan profiles, menyesuaikan konfigurasi per lingkungan dengan berkas override, dan menjaga satu definisi dasar untuk dev dan production.
+title: "Profiles and Override Files in Compose"
+description: "Group optional services with profiles, adjust configuration per environment with override files, and keep one base definition for dev and production."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Satu berkas Compose biasanya mulai sederhana, lalu tumbuh: tambah database admin, alat debug, layanan mock. Nggak semuanya perlu jalan setiap saat. Profil dan override membuat satu proyek melayani beberapa kebutuhan tanpa berkas yang berantakan.
+A Compose file usually starts simple, then grows: an admin database, debug tools, a mock service. Not all of it needs to run all the time. Profiles and overrides let one project serve several needs without a messy file.
 
-![Ilustrasi untuk bab Profil dan Berkas Override di Compose](../../../assets/chapter-art/compose-compose-profiles.svg)
+![Illustration for the chapter Profiles and Override Files in Compose](../../../assets/chapter-art/compose-compose-profiles.svg)
 
-## Profil untuk service opsional
+## Profiles for optional services
 
-Profil menandai service yang hanya dijalankan kalau kamu memintanya. Service tanpa profil selalu jalan.
+A profile marks a service that only runs when you ask for it. A service with no profile always runs.
 
 ```yaml title="compose.yaml"
 services:
@@ -39,18 +39,18 @@ services:
     profiles: ["debug"]
 ```
 
-Perintah `docker compose up` hanya menjalankan `api` dan `db`. Untuk ikut menjalankan alat bantu, sebut profilnya.
+The command `docker compose up` only starts `api` and `db`. To start the helper tools too, name the profile.
 
 ```bash title="Docker"
 docker compose up
 docker compose --profile debug up
 ```
 
-Dengan begitu, alat seperti Adminer dan Mailpit nggak berjalan di pipeline atau di mesin rekan yang nggak butuh, tapi tetap terdokumentasi di satu tempat.
+That way, tools like Adminer and Mailpit don't run in a pipeline or on a teammate's machine that doesn't need them, but they are still documented in one place.
 
-## Berkas override
+## Override files
 
-Compose otomatis membaca `compose.yaml` lalu `compose.override.yaml` dan menggabungkannya. Taruh konfigurasi dasar di berkas pertama, dan penyesuaian pengembangan di override.
+Compose automatically reads `compose.yaml` and then `compose.override.yaml` and merges them. Put the base configuration in the first file, and development adjustments in the override.
 
 ```yaml title="compose.override.yaml"
 services:
@@ -62,17 +62,17 @@ services:
     command: ["npm", "run", "dev"]
 ```
 
-Saat pengembangan, `docker compose up` menggabungkan keduanya: kode di host dipasang ke container dan server berjalan dalam mode dev. Untuk production, kamu nggak memakai override itu.
+During development, `docker compose up` merges both: the code on the host is mounted into the container and the server runs in dev mode. For production, you don't use that override.
 
-## Memilih berkas secara eksplisit
+## Choosing files explicitly
 
-Opsi `-f` memilih berkas mana yang digabung. Urutannya penting: yang belakangan menimpa yang sebelumnya.
+The option `-f` chooses which files are merged. The order matters: later files override earlier ones.
 
 ```bash title="Docker"
 docker compose -f compose.yaml -f compose.prod.yaml up -d
 ```
 
-Berkas `compose.prod.yaml` berisi hal khusus production, misalnya kebijakan restart dan batas sumber daya.
+The file `compose.prod.yaml` holds things specific to production, for example a restart policy and resource limits.
 
 ```yaml title="compose.prod.yaml"
 services:
@@ -84,27 +84,27 @@ services:
           memory: 512m
 ```
 
-## Melihat hasil gabungan
+## Looking at the merged result
 
-Saat gabungan berkas membingungkan, minta Compose menampilkan konfigurasi akhir yang dihitungnya.
+When a combination of files gets confusing, ask Compose to show the final configuration it works out.
 
 ```bash title="Docker"
 docker compose -f compose.yaml -f compose.prod.yaml config
 ```
 
-Perintah `config` menampilkan YAML hasil penggabungan, sekaligus memvalidasi sintaksnya. Itu cara tercepat untuk menjawab "nilai mana yang sebenarnya berlaku".
+The command `config` shows the merged YAML, and validates its syntax at the same time. It is the quickest way to answer "which value actually applies".
 
-## Jaga perbedaan tetap kecil
+## Keep the differences small
 
-Semakin besar beda antara dev dan production, semakin besar peluang bug yang hanya muncul di production. Pakai override untuk hal yang memang berbeda, seperti kode yang dipasang dan level log, dan biarkan sisanya sama.
+The bigger the gap between dev and production, the bigger the chance of a bug that only shows up in production. Use overrides for things that really differ, like the mounted code and the log level, and leave the rest the same.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Setelah agent mengubah konfigurasi Compose, jalankan `docker compose config` dan baca hasilnya. Pastikan service debug nggak masuk ke profil bawaan, dan bahwa override pengembangan nggak ikut ke production.
+<Aside type="tip" title="If an AI agent does the work">
+After an agent changes the Compose configuration, run `docker compose config` and read the result. Make sure a debug service didn't land in the default profile, and that a development override doesn't carry over to production.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- `profiles` menandai service opsional yang hanya jalan saat diminta dengan `--profile`.
-- `compose.override.yaml` otomatis digabung untuk penyesuaian pengembangan.
-- `-f` memilih berkas secara eksplisit, dan yang belakangan menimpa yang sebelumnya.
-- `docker compose config` menampilkan hasil gabungan untuk memeriksa nilai yang berlaku.
+- `profiles` marks optional services that only run when requested with `--profile`.
+- `compose.override.yaml` is merged automatically for development adjustments.
+- `-f` chooses files explicitly, and later files override earlier ones.
+- `docker compose config` shows the merged result so you can check which values apply.

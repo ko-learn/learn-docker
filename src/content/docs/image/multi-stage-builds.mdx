@@ -1,21 +1,21 @@
 ---
-title: Multi-stage Build
-description: Memisahkan tahap build dari tahap runtime dalam satu Dockerfile, supaya image akhir hanya berisi hasil yang dibutuhkan dan jauh lebih kecil serta lebih aman.
+title: "Multi-stage Builds"
+description: "Separate the build stage from the runtime stage in one Dockerfile, so the final image holds only what is needed and is much smaller and safer."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Untuk membangun aplikasi kamu butuh kompiler, alat build, dan dependensi pengembangan. Untuk menjalankannya, kamu cuma butuh hasil akhirnya. Kalau semuanya masuk ke satu image, ukurannya membengkak dan permukaan serangannya melebar tanpa alasan.
+To build an application you need a compiler, build tools, and development dependencies. To run it, you only need the finished result. If everything goes into one image, its size balloons and its attack surface widens for no reason.
 
-![Ilustrasi untuk bab Multi-stage Build](../../../assets/chapter-art/image-multi-stage-builds.svg)
+![Illustration for the chapter Multi-stage Builds](../../../assets/chapter-art/image-multi-stage-builds.svg)
 
-## Masalah image tunggal
+## The problem with a single image
 
-Pada Dockerfile satu tahap, semua yang dipasang saat build ikut terbawa ke image akhir. Contohnya aplikasi Go: untuk meng-compile, image butuh toolchain Go yang beratnya lebih dari 800 MB. Padahal hasil compile-nya cuma satu berkas biner beberapa megabita.
+In a single-stage Dockerfile, everything installed during the build is carried into the final image. Take a Go app: to compile, the image needs the Go toolchain, which weighs more than 800 MB. Yet the compiled result is just one binary of a few megabytes.
 
-```dockerfile title="Satu tahap"
+```dockerfile title="Single stage"
 FROM golang:1.23
 WORKDIR /src
 COPY . .
@@ -23,15 +23,15 @@ RUN go build -o /app .
 CMD ["/app"]
 ```
 
-Image ini bekerja, tapi membawa kompiler, cache modul, dan kode sumber ke production. Itu pemborosan sekaligus risiko, karena setiap alat tambahan ialah hal lain yang bisa punya celah keamanan.
+That image works, but it carries the compiler, the module cache, and the source code into production. That is wasteful and also a risk, because every extra tool is another thing that may have a security hole.
 
-## Dua tahap dalam satu berkas
+## Two stages in one file
 
-Multi-stage build memakai beberapa instruksi `FROM`. Tiap `FROM` memulai tahap baru. Tahap pertama diberi nama dengan `AS`, membangun aplikasi, lalu tahap terakhir menyalin hanya hasilnya dengan `COPY --from`.
+A multi-stage build uses several `FROM` instructions. Each `FROM` starts a new stage. The first stage is named with `AS`, builds the application, and then the last stage copies only the result with `COPY --from`.
 
-![Alur multi-stage build](../../../assets/diagrams/multi-stage.svg)
+![The flow of a multi-stage build](../../../assets/diagrams/multi-stage.svg)
 
-```dockerfile title="Dua tahap"
+```dockerfile title="Two stages"
 FROM golang:1.23 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
@@ -45,21 +45,21 @@ USER nonroot
 CMD ["/app"]
 ```
 
-Tahap `build` dibuang setelah selesai. Image akhir hanya berisi basis yang sangat kecil dan satu berkas biner. Ukurannya turun dari ratusan megabita menjadi beberapa puluh.
+The `build` stage is thrown away when it finishes. The final image holds only a very small base and one binary. Its size drops from hundreds of megabytes to a few dozen.
 
-```text title="Perbandingan ukuran"
+```text title="Size comparison"
 IMAGE            SIZE
-app:satu-tahap   856MB
-app:dua-tahap    14MB
+app:single-stage   856MB
+app:two-stage    14MB
 ```
 
-Angkanya contoh, tapi proporsinya khas. Image yang kecil lebih cepat ditarik, lebih cepat dimulai, dan punya lebih sedikit paket yang perlu ditambal.
+The numbers are examples, but the proportions are typical. A small image is pulled faster, starts faster, and has fewer packages that need patching.
 
-## Pola untuk Node
+## The pattern for Node
 
-Bahasa yang nggak menghasilkan biner tetap bisa memakai pola ini. Pada aplikasi Node, tahap pertama memasang semua dependensi dan menjalankan build, tahap kedua hanya memasang dependensi produksi dan menyalin hasil build.
+A language that doesn't produce a binary can still use this pattern. In a Node app, the first stage installs all the dependencies and runs the build, and the second stage installs only the production dependencies and copies the build output.
 
-```dockerfile title="Node dua tahap"
+```dockerfile title="Node, two stages"
 FROM node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -77,24 +77,24 @@ USER node
 CMD ["node", "dist/server.js"]
 ```
 
-Dependensi pengembangan seperti kompiler TypeScript dan alat tes tinggal di tahap pertama. Image akhir hanya membawa yang dibutuhkan saat berjalan.
+Development dependencies like the TypeScript compiler and test tools stay in the first stage. The final image carries only what is needed at run time.
 
-## Membangun tahap tertentu
+## Building a specific stage
 
-Opsi `--target` membangun sampai tahap yang kamu sebut. Itu berguna untuk menjalankan tes di tahap tersendiri, atau untuk menyelidiki tahap build saat ada masalah.
+The option `--target` builds up to the stage you name. That is useful for running tests in a stage of their own, or for investigating the build stage when something goes wrong.
 
 ```bash title="Docker"
 docker build --target build -t app:build .
 docker build -t app:prod .
 ```
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Setelah agent menulis Dockerfile multi-stage, bandingkan ukuran dengan `docker images` dan periksa isi image akhir dengan `docker run --rm app:prod ls /`. Pastikan nggak ada berkas `.env`, kunci, atau kode sumber yang ikut terbawa lewat `COPY . .` di tahap terakhir.
+<Aside type="tip" title="If an AI agent does the work">
+After an agent writes a multi-stage Dockerfile, compare the sizes with `docker images` and check the contents of the final image with `docker run --rm app:prod ls /`. Make sure no `.env` file, key, or source code came along through `COPY . .` in the last stage.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Multi-stage build memakai beberapa `FROM`, dan hanya tahap terakhir yang menjadi image akhir.
-- `COPY --from=build` menyalin hasil dari tahap sebelumnya tanpa membawa alat build.
-- Image akhir menjadi jauh lebih kecil dan punya permukaan serangan yang lebih sempit.
-- `--target` membangun sampai tahap tertentu, berguna untuk tes dan penyelidikan.
+- A multi-stage build uses several `FROM` instructions, and only the last stage becomes the final image.
+- `COPY --from=build` copies the result from an earlier stage without bringing the build tools.
+- The final image becomes much smaller and has a narrower attack surface.
+- `--target` builds up to a given stage, useful for tests and investigation.

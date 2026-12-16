@@ -1,32 +1,32 @@
 ---
-title: Build Context dan .dockerignore
-description: Memahami build context yang dikirim ke Docker saat build, menyaringnya dengan .dockerignore, dan menjaga berkas rahasia serta folder besar nggak ikut ke dalam image.
+title: "Build Context and .dockerignore"
+description: "Understand the build context sent to Docker during a build, filter it with .dockerignore, and keep secret files and big folders out of the image."
 sidebar:
   order: 4
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Saat kamu menjalankan `docker build .`, titik itu bukan cuma lokasi Dockerfile. Ia ialah build context: seluruh isi folder yang dikirim ke Docker untuk dipakai selama build. Apa pun yang ada di sana bisa disalin ke image.
+When you run `docker build .`, the dot isn't just the location of the Dockerfile. It is the build context: the whole contents of the folder, sent to Docker to use during the build. Anything in there can be copied into the image.
 
-![Ilustrasi untuk bab Build Context dan .dockerignore](../../../assets/chapter-art/image-dockerignore-context.svg)
+![Illustration for the chapter Build Context and .dockerignore](../../../assets/chapter-art/image-dockerignore-context.svg)
 
-## Apa yang terkirim
+## What gets sent
 
-Docker mengemas seluruh folder context sebelum build dimulai. Kalau proyekmu punya `node_modules` setebal ratusan megabita, folder `.git`, dan berkas log, semuanya ikut terkirim, walau Dockerfile nggak memakainya. Pesan build menunjukkan ukurannya.
+Docker packs up the whole context folder before the build starts. If your project has a `node_modules` hundreds of megabytes thick, a `.git` folder, and log files, all of it is sent, even if the Dockerfile doesn't use it. The build output shows the size.
 
 ```text title="Output"
  => [internal] load build context
  => => transferring context: 412.3MB
 ```
 
-Konteks 412 MB untuk aplikasi kecil ialah tanda masalah. Build jadi lambat sejak langkah pertama, dan risikonya lebih serius: instruksi `COPY . .` akan menyalin semua itu ke image.
+A 412 MB context for a small app is a sign of trouble. The build is slow from the very first step, and the risk is more serious: the instruction `COPY . .` will copy all of that into the image.
 
-## Berkas .dockerignore
+## The .dockerignore file
 
-Berkas `.dockerignore` di akar context berisi pola yang dikecualikan, formatnya mirip `.gitignore`. Docker mengabaikannya sebelum mengirim context.
+The `.dockerignore` file at the root of the context lists patterns to leave out, in a format like `.gitignore`. Docker ignores them before sending the context.
 
-![Alur build context](../../../assets/diagrams/docker-context.svg)
+![The flow of the build context](../../../assets/diagrams/docker-context.svg)
 
 ```text title=".dockerignore"
 .git
@@ -40,49 +40,49 @@ docker-compose*.yml
 coverage
 ```
 
-Setelah berkas ini ada, ukuran context turun drastis.
+Once this file exists, the size of the context drops sharply.
 
 ```text title="Output"
  => => transferring context: 38.1kB
 ```
 
-Dari 412 MB menjadi 38 kB. Build mulai lebih cepat, dan cache lebih stabil karena perubahan pada berkas yang diabaikan nggak lagi membatalkan layer `COPY . .`.
+From 412 MB to 38 kB. The build starts faster, and the cache is steadier because changes to ignored files no longer invalidate the `COPY . .` layer.
 
-## Alasan keamanan
+## The security reason
 
-Yang paling penting dari `.dockerignore` ialah mencegah kebocoran. Berkas `.env` berisi kunci API dan kata sandi. Kalau ia tersalin ke image lewat `COPY . .`, siapa pun yang bisa menarik image itu bisa membacanya, dan menghapusnya di layer berikutnya nggak membantu karena layer lama tetap ada.
+The most important thing `.dockerignore` does is prevent leaks. A `.env` file holds API keys and passwords. If it gets copied into the image through `COPY . .`, anyone who can pull that image can read it, and deleting it in a later layer doesn't help because the old layer is still there.
 
-Folder `.git` juga rawan: riwayatnya bisa memuat rahasia yang pernah ter-commit lalu dihapus. Selalu masukkan `.env*` dan `.git` ke `.dockerignore`.
+The `.git` folder is also risky: its history can hold secrets that were once committed and then deleted. Always put `.env*` and `.git` in `.dockerignore`.
 
-## Mengecualikan dengan pengecualian
+## Excluding with exceptions
 
-Pola dengan tanda seru mengembalikan sesuatu yang tadi dikecualikan. Ini berguna kalau kamu mengabaikan satu folder tapi butuh satu berkas di dalamnya.
+A pattern with an exclamation mark brings back something that was excluded. This is useful when you ignore a folder but need one file inside it.
 
-```text title=".dockerignore dengan pengecualian"
+```text title=".dockerignore with an exception"
 docs
 !docs/README.md
 ```
 
-Pola dibaca dari atas ke bawah, dan yang terakhir menang. Karena itu letakkan pengecualian setelah aturan yang dilawannya.
+Patterns are read from top to bottom, and the last one wins. So put an exception after the rule it works against.
 
-## Memeriksa isi image
+## Checking what is inside the image
 
-Untuk memastikan berkas yang nggak diinginkan nggak masuk, lihat isi image yang jadi.
+To make sure unwanted files didn't get in, look inside the finished image.
 
 ```bash title="Docker"
 docker run --rm app:latest ls -la /app
 docker history app:latest
 ```
 
-Perintah pertama menampilkan isi folder aplikasi di dalam image. Pastikan nggak ada `.env`, `.git`, atau folder yang seharusnya diabaikan.
+The first command lists the contents of the app folder inside the image. Make sure there is no `.env`, `.git`, or folder that should have been ignored.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Saat agent menulis Dockerfile dengan `COPY . .`, tanyakan apakah `.dockerignore` ada dan isinya. Minta ia menampilkan ukuran context sebelum dan sesudah, dan cari `.env` di dalam image dengan `docker run --rm app ls -a /app`.
+<Aside type="tip" title="If an AI agent does the work">
+When an agent writes a Dockerfile with `COPY . .`, ask whether `.dockerignore` exists and what is in it. Ask it to show the context size before and after, and look for `.env` inside the image with `docker run --rm app ls -a /app`.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Build context ialah seluruh folder yang dikirim ke Docker, bukan hanya Dockerfile.
-- `.dockerignore` menyaring context sehingga build lebih cepat dan cache lebih stabil.
-- Selalu abaikan `.git`, `node_modules`, dan `.env*` supaya rahasia nggak ikut ke image.
-- Periksa isi image jadi untuk memastikan berkas yang nggak diinginkan nggak terbawa.
+- The build context is the whole folder sent to Docker, not only the Dockerfile.
+- `.dockerignore` filters the context so builds are faster and the cache is steadier.
+- Always ignore `.git`, `node_modules`, and `.env*` so secrets don't go into the image.
+- Check the contents of the finished image to make sure unwanted files didn't come along.

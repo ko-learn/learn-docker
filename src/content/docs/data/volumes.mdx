@@ -1,21 +1,21 @@
 ---
-title: Volume dan Data
-description: Menyimpan data di luar container dengan named volume dan bind mount, kapan memakai masing-masing, dan risiko memasang folder mesinmu ke dalam container.
+title: "Volumes and Data"
+description: "Keep data outside the container with named volumes and bind mounts, when to use each, and the risks of mounting your machine's folders into a container."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Container bersifat sementara. Saat ia dihapus, semua yang ditulis di dalamnya ikut hilang. Untuk data yang harus bertahan, seperti isi database atau file unggahan, kamu perlu menyimpannya di luar container.
+A container is temporary. When it is deleted, everything written inside it goes too. For data that must last, like the contents of a database or uploaded files, you need to keep it outside the container.
 
-![Ilustrasi untuk bab Volume dan Data](../../../assets/chapter-art/data-volumes.svg)
+![Illustration for the chapter Volumes and Data](../../../assets/chapter-art/data-volumes.svg)
 
-## Dua cara menyimpan data
+## Two ways to keep data
 
-Named volume dikelola Docker. Kamu cukup memberi nama, dan Docker menyimpan datanya di lokasi internal yang nggak perlu kamu ketahui. Cocok untuk data aplikasi seperti database. Bind mount memasang folder nyata dari mesinmu ke dalam container. Cocok untuk kode yang sedang kamu kembangkan, karena perubahan di editor langsung terlihat di container.
+A named volume is managed by Docker. You just give it a name, and Docker stores the data in an internal location you don't need to know about. It suits application data like a database. A bind mount mounts a real folder from your machine into the container. It suits code you are developing, because a change in your editor shows up in the container right away.
 
-Keduanya dipasang dengan opsi `-v`, dan bedanya terletak pada bagian kiri. Kalau kiri berupa nama biasa, itu named volume. Kalau kiri berupa path, itu bind mount.
+Both are mounted with the `-v` option, and the difference is on the left side. If the left side is a plain name, it is a named volume. If the left side is a path, it is a bind mount.
 
 ```bash title="Docker"
 docker volume create dbdata
@@ -29,27 +29,27 @@ a1b2c3d4e5f6...
 v22.11.0
 ```
 
-Perintah kedua menyimpan data Postgres di volume `dbdata`. Perintah ketiga memasang folder saat ini ke `/app` dan menjalankan Node di sana. Opsi `-w` menentukan folder kerja.
+The second command keeps the Postgres data in the volume `dbdata`. The third command mounts the current folder at `/app` and runs Node there. The option `-w` sets the working folder.
 
-## Data bertahan melewati container
+## Data outlives the container
 
-Keunggulan volume ialah ia hidup lebih lama dari container. Hapus container `db` dengan `docker rm -f db`, jalankan lagi dengan volume yang sama, dan datanya masih ada. Itu sebabnya pembaruan versi database cukup mengganti image, selama volume-nya tetap dipakai.
+The strength of a volume is that it lives longer than the container. Delete the container `db` with `docker rm -f db`, start it again with the same volume, and the data is still there. That is why upgrading a database version only means swapping the image, as long as the volume is still used.
 
-Untuk melihat volume yang ada, pakai `docker volume ls`. Untuk menghapus, `docker volume rm dbdata`, dan perintah itu menghapus data secara permanen. Nggak ada tempat sampah di sini.
+To see the volumes that exist, use `docker volume ls`. To delete one, `docker volume rm dbdata`, and that command deletes the data for good. There is no recycle bin here.
 
-## Risiko bind mount
+## The risk of bind mounts
 
-Bind mount memberi container akses ke file asli di mesinmu, termasuk akses tulis. Program di dalam container bisa mengubah atau menghapus file itu, dan bila pemiliknya root, file yang dihasilkan juga berpemilik root sehingga sulit kamu hapus. Memasang folder terlalu luas, seperti `-v ~:/home` atau `-v /:/host`, membuka seluruh isi mesinmu.
+A bind mount gives the container access to the real files on your machine, including write access. A program inside the container can change or delete those files, and if its owner is root, the files it creates are also owned by root, which makes them hard for you to delete. Mounting a folder that is too wide, like `-v ~:/home` or `-v /:/host`, opens up your whole machine.
 
-Kalau container hanya perlu membaca, tambahkan `:ro` di ujungnya, misalnya `-v "$PWD":/app:ro`. Bagian sandbox nanti membahas ini lebih jauh untuk menjalankan agent.
+If the container only needs to read, add `:ro` at the end, for example `-v "$PWD":/app:ro`. The sandbox section later covers this further for running agents.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Baca setiap `-v` pada perintah agent. Pastikan bagian kiri hanya folder proyek, bukan home atau akar. Tambahkan `:ro` bila container nggak perlu menulis, dan tolak `-v /var/run/docker.sock:...`, karena itu memberi container kendali penuh atas Docker di mesinmu.
+<Aside type="tip" title="If an AI agent does the work">
+Read every `-v` in an agent's command. Make sure the left side is only the project folder, not home or the root. Add `:ro` if the container doesn't need to write, and refuse `-v /var/run/docker.sock:...`, because that gives the container full control of Docker on your machine.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Data di dalam container hilang saat container dihapus, kecuali disimpan di volume.
-- Named volume dikelola Docker untuk data aplikasi, bind mount memasang folder nyata untuk pengembangan.
-- Volume bertahan melewati container, dan `docker volume rm` menghapusnya permanen.
-- Pasang folder sesempit mungkin, dan pakai `:ro` bila cukup membaca.
+- Data inside a container is lost when the container is deleted, unless it is kept in a volume.
+- A named volume is managed by Docker for application data, and a bind mount mounts a real folder for development.
+- A volume outlives its container, and `docker volume rm` deletes it for good.
+- Mount as narrow a folder as possible, and use `:ro` when reading is enough.
