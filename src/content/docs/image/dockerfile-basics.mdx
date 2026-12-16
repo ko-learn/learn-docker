@@ -9,6 +9,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 Dockerfile ialah resep untuk membuat image: daftar langkah yang dijalankan Docker dari atas ke bawah. Dengan resep yang tertulis, siapa pun bisa membangun image yang sama, dan agent pun bisa membacanya untuk memahami cara aplikasi berjalan.
 
+![Ilustrasi untuk bab Dockerfile Dasar](../../../assets/chapter-art/image-dockerfile-basics.svg)
+
 ## Resep untuk aplikasi Node
 
 Contoh berikut membungkus aplikasi Node kecil. Setiap baris ialah satu instruksi. `FROM` memilih image dasar. `WORKDIR` menentukan folder kerja di dalam image. `COPY` menyalin file dari mesinmu ke image. `RUN` menjalankan perintah saat image dibangun. `CMD` menentukan perintah yang dijalankan saat container menyala.

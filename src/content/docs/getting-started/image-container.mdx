@@ -9,6 +9,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 Beberapa perintah Docker cukup untuk hampir semua pekerjaan harian. Bab ini mengelompokkannya menurut tujuan, supaya kamu tahu mana yang aman dan mana yang menghapus sesuatu.
 
+![Ilustrasi untuk bab Mengelola Image dan Container](../../../assets/chapter-art/getting-started-image-container.svg)
+
 ## Menjalankan dan melihat
 
 `docker run` membuat container baru dari sebuah image dan langsung menjalankannya. Dua opsi paling sering: `-d` menjalankan di latar belakang (detached), dan `--name` memberi nama yang mudah diingat. Setelah itu `docker ps` menampilkan container yang sedang berjalan, dan `docker ps -a` menampilkan semuanya, termasuk yang sudah berhenti.

@@ -9,6 +9,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 Container bersifat sementara. Saat ia dihapus, semua yang ditulis di dalamnya ikut hilang. Untuk data yang harus bertahan, seperti isi database atau file unggahan, kamu perlu menyimpannya di luar container.
 
+![Ilustrasi untuk bab Volume dan Data](../../../assets/chapter-art/data-volumes.svg)
+
 ## Dua cara menyimpan data
 
 Named volume dikelola Docker. Kamu cukup memberi nama, dan Docker menyimpan datanya di lokasi internal yang nggak perlu kamu ketahui. Cocok untuk data aplikasi seperti database. Bind mount memasang folder nyata dari mesinmu ke dalam container. Cocok untuk kode yang sedang kamu kembangkan, karena perubahan di editor langsung terlihat di container.

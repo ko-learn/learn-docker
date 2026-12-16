@@ -9,6 +9,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 Build pertama sebuah image bisa memakan beberapa menit. Build kedua, tanpa perubahan, selesai dalam sekejap. Perbedaannya ialah cache, dan memahaminya menghemat waktu setiap hari.
 
+![Ilustrasi untuk bab Layer dan Build Cache](../../../assets/chapter-art/image-layers-cache.svg)
+
 ## Image tersusun dari layer
 
 Setiap instruksi `FROM`, `RUN`, `COPY` di Dockerfile menghasilkan satu layer, yaitu lapisan perubahan di atas layer sebelumnya. Layer disimpan dan bisa dipakai ulang. Saat kamu membangun lagi, Docker memeriksa tiap instruksi dari atas: kalau instruksinya dan file yang terlibat sama persis dengan build sebelumnya, ia memakai layer lama dari cache. Begitu satu instruksi berubah, layer itu dan semua layer sesudahnya dibangun ulang.

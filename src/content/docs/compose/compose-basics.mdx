@@ -9,6 +9,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 Menjalankan API, database, dan cache dengan tiga perintah `docker run` panjang cepat jadi melelahkan dan rawan salah ketik. Docker Compose memindahkan semuanya ke satu file yang bisa dibaca, disimpan di git, dan dijalankan dengan satu perintah.
 
+![Ilustrasi untuk bab Compose Dasar](../../../assets/chapter-art/compose-compose-basics.svg)
+
 ## Satu file untuk seluruh sistem
 
 File compose ditulis dalam YAML. Di bawah `services`, setiap service ialah satu container. Kunci `image` atau `build` menentukan asal image, `ports` membuka port, `volumes` memasang data, dan `depends_on` mengatur urutan start. Nama service otomatis jadi nama host di jaringan bersama, jadi API bisa menyambung ke database lewat `db`.

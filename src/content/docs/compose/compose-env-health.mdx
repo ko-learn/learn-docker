@@ -9,6 +9,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 File compose yang dipakai tim harus bisa dibaca semua orang, tapi password database nggak boleh ikut di-commit. Bab ini menunjukkan cara memisahkan keduanya, dan cara memastikan service benar-benar siap sebelum dipakai.
 
+![Ilustrasi untuk bab Environment dan Healthcheck](../../../assets/chapter-art/compose-compose-env-health.svg)
+
 ## Konfigurasi di luar file compose
 
 Compose membaca file `.env` di folder yang sama dan mengisi variabel yang kamu tulis sebagai `${NAMA}`. Dengan begitu file compose cuma berisi rujukan, dan nilai aslinya ada di `.env` yang masuk `.gitignore`. Sediakan juga `.env.example` berisi nama variabel dengan nilai contoh, supaya anggota tim baru tahu apa yang harus diisi.

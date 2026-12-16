@@ -9,6 +9,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 Aplikasi jarang berdiri sendiri. API butuh database, dan database sebaiknya nggak bisa diakses sembarang orang. Jaringan Docker memungkinkan keduanya, dengan pengaturan yang perlu kamu pahami supaya nggak membuka lebih dari yang dibutuhkan.
 
+![Ilustrasi untuk bab Jaringan antar Container](../../../assets/chapter-art/data-networking.svg)
+
 ## Port yang dibuka dan port internal
 
 Secara bawaan, container punya jaringannya sendiri dan nggak bisa diakses dari luar. Opsi `-p HOST:CONTAINER` membuka satu port ke mesinmu. Pada `-p 8080:80`, port 80 di container bisa diakses lewat port 8080 di mesinmu. Port yang nggak dibuka tetap tertutup dari luar, tapi bisa diakses container lain di jaringan yang sama.

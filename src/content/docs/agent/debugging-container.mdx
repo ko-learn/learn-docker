@@ -9,6 +9,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 Container yang langsung berhenti terasa membingungkan, karena nggak ada layar untuk diamati. Tapi Docker menyimpan petunjuk yang cukup, dan urutan pemeriksaannya selalu sama.
 
+![Ilustrasi untuk bab Debugging Container](../../../assets/chapter-art/agent-debugging-container.svg)
+
 ## Mulai dari status dan log
 
 Langkah pertama ialah melihat statusnya dengan `docker ps -a`, karena container yang berhenti tetap tercatat di sana. Kolom STATUS memuat exit code: `Exited (0)` berarti selesai normal, dan angka lain berarti gagal. Lalu baca keluarannya dengan `docker logs`, yang menampilkan pesan error terakhir dari aplikasi.

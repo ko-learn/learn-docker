@@ -9,6 +9,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 Agent yang bisa menjalankan perintah punya kemampuan sebesar user yang menjalankannya. Kalau ia berjalan langsung di laptopmu, perintah salah satu saja bisa menghapus folder home atau membaca kunci SSH. Container memberi batas: agent hanya bisa merusak apa yang kamu izinkan.
 
+![Ilustrasi untuk bab Sandbox untuk AI Agent](../../../assets/chapter-art/agent-sandbox.svg)
+
 ## Prinsip sandbox
 
 Sandbox yang baik membatasi empat hal. Pertama, file: hanya folder proyek yang terlihat. Kedua, rahasia: nggak ada kunci cloud atau `.env` produksi di dalamnya. Ketiga, jaringan: ditutup atau dibatasi ke yang perlu. Keempat, sumber daya: ada batas memori dan CPU, supaya program yang lepas kendali nggak menghabiskan mesinmu.
