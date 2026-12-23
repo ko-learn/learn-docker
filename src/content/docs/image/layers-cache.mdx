@@ -7,19 +7,19 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-The first build of an image can take several minutes. The second build, with no changes, finishes in a flash. The difference is the cache, and understanding it saves time every day.
+When you repaint a room, you don't rebuild the walls first. Docker thinks the same way. The first build of an image can take several minutes, but a second build with no changes finishes in a flash. The difference is the cache, and if you understand it, you save time every day.
 
 ![Illustration for the chapter Layers and the Build Cache](../../../assets/chapter-art/image-layers-cache.svg)
 
 ## An image is made of layers
 
-Each `FROM`, `RUN`, and `COPY` instruction in a Dockerfile produces one layer, a layer of changes on top of the previous layer. Layers are stored and can be reused. When you build again, Docker checks each instruction from the top: if the instruction and the files involved are exactly the same as in the previous build, it uses the old layer from the cache. As soon as one instruction changes, that layer and every layer after it are rebuilt.
+Each `FROM`, `RUN`, and `COPY` instruction in a Dockerfile produces one layer, a set of changes on top of the layer before it. Docker stores these layers and can use them again. When you build again, Docker checks each instruction from the top. If the instruction and its files are exactly the same as in the last build, it takes the old layer from the cache. As soon as one instruction changes, Docker rebuilds that layer and every layer after it.
 
-The rule "when one changes, everything after it changes too" is the key to writing a fast Dockerfile. Put the instructions that rarely change at the top, and the ones that change often at the bottom.
+So remember this rule for a fast Dockerfile: "when one changes, everything after it changes too". Put the instructions that rarely change at the top, and the ones that change often at the bottom.
 
 ## The right order
 
-Compare two arrangements for a Node app. In the first, all the code is copied before the dependencies are installed. Every time you change one line of code, the `COPY . .` layer changes, and `npm install` runs again from scratch.
+Compare two ways to order a Dockerfile for a Node app. In the first, all the code is copied before the dependencies are installed. Each time you change one line of code, the `COPY . .` layer changes, and `npm install` runs again from scratch.
 
 ```dockerfile title="Slow"
 FROM node:22-alpine
@@ -29,7 +29,7 @@ RUN npm ci
 CMD ["node", "server.js"]
 ```
 
-The second arrangement separates the two. `package.json` and `package-lock.json` are copied first, then the dependencies are installed, and only after that is the code copied. Dependencies rarely change, so the `npm ci` layer almost always comes from the cache.
+The second one separates the two. We copy `package.json` and `package-lock.json` first, then install the dependencies, and only then copy the code. Dependencies rarely change, so the `npm ci` layer almost always comes from the cache.
 
 ```dockerfile title="Fast"
 FROM node:22-alpine
@@ -40,7 +40,7 @@ COPY . .
 CMD ["node", "server.js"]
 ```
 
-You can see the result in the build output. When you only change code, the `npm ci` step is marked `CACHED`, and the build finishes in seconds.
+You can see it in the build output. When you only change code, the `npm ci` step is marked `CACHED`, and the build finishes in seconds.
 
 ```text title="Output"
  => CACHED [2/5] WORKDIR /app
@@ -51,17 +51,20 @@ You can see the result in the build output. When you only change code, the `npm 
 
 ## Traps in the cache
 
-The cache can mislead in two directions. First, a cached `RUN apt-get update` can use an old package list, so combine it with the install in a single `RUN`. Second, a command that downloads something from the internet will keep using the old result as long as the text of the command is the same. If you need to force a fresh download, run `docker build --no-cache`, or change the text of the command.
+The cache can mislead you in two ways. First, a cached `RUN apt-get update` can leave you with an old package list, so combine it with the install in a single `RUN`. Second, a command that downloads something from the internet keeps using the old result as long as the text of the command is the same. To force a fresh download, run `docker build --no-cache`, or change the text of the command.
 
-Layers also keep everything that was ever written. A file deleted in a later layer is still there in an earlier layer, so deleting a secret with `RUN rm` doesn't remove it from the image. A secret should never go into a layer at all.
+Layers also keep everything that was ever written to them. If you delete a file in a later layer, it's still there in the earlier one. So deleting a secret with `RUN rm` doesn't remove it from the image. A secret should never go into a layer at all.
 
 <Aside type="tip" title="If an AI agent does the work">
-If builds always feel slow, open the Dockerfile an agent wrote and look for a `COPY . .` that appears before `RUN npm ci` or `pip install`. Move the copying of the dependency files to the top. Use `docker history name:tag` to see the size of each layer.
+If builds always feel slow, open the Dockerfile that the agent wrote and look for a `COPY . .` that comes before `RUN npm ci` or `pip install`. Move the copying of the dependency files to the top. Use `docker history name:tag` to see the size of each layer.
 </Aside>
 
 ## Summary
 
-- Every Dockerfile instruction makes a layer that is cached and reused if it doesn't change.
-- When one layer changes, that layer and all the ones after it are rebuilt.
-- Copy the dependency files and install first, then copy the application code.
-- A secret that once got into a layer stays in the image even if it is deleted later.
+Every Dockerfile instruction makes a layer, and Docker takes it from the cache if nothing changed. When one layer changes, Docker rebuilds that layer and all the ones after it. So copy the dependency files and install first, then copy the application code.
+
+A secret that once got into a layer stays in the image, even if you delete it later.
+
+---
+
+**Reviewer's Note:** The text says `npm install` runs again, while both Dockerfiles use `npm ci`. The effect on the cache is the same. Also, only `RUN`, `COPY`, and `ADD` add file system layers. Instructions like `CMD` and `ENV` only change the metadata of the image.

@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-To build an application you need a compiler, build tools, and development dependencies. To run it, you only need the finished result. If everything goes into one image, its size balloons and its attack surface widens for no reason.
+When a house is finished, the builders take their ladders and cement mixers home. They don't leave them in your living room. Building an application works the same way: you need a compiler, build tools, and development dependencies to make it, but to run it you only need the finished result. If you leave everything in one image, it gets huge, and an attacker has more to work with for no good reason.
 
 ![Illustration for the chapter Multi-stage Builds](../../../assets/chapter-art/image-multi-stage-builds.svg)
 
 ## The problem with a single image
 
-In a single-stage Dockerfile, everything installed during the build is carried into the final image. Take a Go app: to compile, the image needs the Go toolchain, which weighs more than 800 MB. Yet the compiled result is just one binary of a few megabytes.
+In a Dockerfile with a single stage, everything you install during the build ends up in the final image. Take a Go app. To compile it, the image needs the Go toolchain, which weighs more than 800 MB. The compiled result is just one binary of a few megabytes.
 
 ```dockerfile title="Single stage"
 FROM golang:1.23
@@ -23,11 +23,11 @@ RUN go build -o /app .
 CMD ["/app"]
 ```
 
-That image works, but it carries the compiler, the module cache, and the source code into production. That is wasteful and also a risk, because every extra tool is another thing that may have a security hole.
+That image works, but it carries the compiler, the module cache, and the source code into production. That's wasteful. It's also a risk, because every extra tool is another thing that may have a security hole.
 
 ## Two stages in one file
 
-A multi-stage build uses several `FROM` instructions. Each `FROM` starts a new stage. The first stage is named with `AS`, builds the application, and then the last stage copies only the result with `COPY --from`.
+A multi-stage build uses several `FROM` instructions, and each `FROM` starts a new stage. The first stage gets a name with `AS` and builds the application. The last stage copies only the result, with `COPY --from`.
 
 ![The flow of a multi-stage build](../../../assets/diagrams/multi-stage.svg)
 
@@ -45,7 +45,7 @@ USER nonroot
 CMD ["/app"]
 ```
 
-The `build` stage is thrown away when it finishes. The final image holds only a very small base and one binary. Its size drops from hundreds of megabytes to a few dozen.
+Docker throws the `build` stage away when it finishes. The final image holds only a very small base and one binary. Its size drops from hundreds of megabytes to a few dozen.
 
 ```text title="Size comparison"
 IMAGE            SIZE
@@ -53,11 +53,11 @@ app:single-stage   856MB
 app:two-stage    14MB
 ```
 
-The numbers are examples, but the proportions are typical. A small image is pulled faster, starts faster, and has fewer packages that need patching.
+The numbers are examples, but the difference is typical. A small image downloads faster, starts faster, and has fewer packages that need patching.
 
 ## The pattern for Node
 
-A language that doesn't produce a binary can still use this pattern. In a Node app, the first stage installs all the dependencies and runs the build, and the second stage installs only the production dependencies and copies the build output.
+You can use this pattern even if your language doesn't produce a binary. In a Node app, the first stage installs all the dependencies and runs the build. The second stage installs only the production dependencies and copies the build output.
 
 ```dockerfile title="Node, two stages"
 FROM node:22-alpine AS build
@@ -77,11 +77,11 @@ USER node
 CMD ["node", "dist/server.js"]
 ```
 
-Development dependencies like the TypeScript compiler and test tools stay in the first stage. The final image carries only what is needed at run time.
+Development dependencies, like the TypeScript compiler and the test tools, stay in the first stage. The final image carries only what the app needs at run time.
 
 ## Building a specific stage
 
-The option `--target` builds up to the stage you name. That is useful for running tests in a stage of their own, or for investigating the build stage when something goes wrong.
+The option `--target` builds up to the stage you name. That's useful when you want to run tests in a stage of their own, or when you need to look into the build stage because something went wrong.
 
 ```bash title="Docker"
 docker build --target build -t app:build .
@@ -89,12 +89,15 @@ docker build -t app:prod .
 ```
 
 <Aside type="tip" title="If an AI agent does the work">
-After an agent writes a multi-stage Dockerfile, compare the sizes with `docker images` and check the contents of the final image with `docker run --rm app:prod ls /`. Make sure no `.env` file, key, or source code came along through `COPY . .` in the last stage.
+After an agent writes a multi-stage Dockerfile, compare the sizes with `docker images`, and check the contents of the final image with `docker run --rm app:prod ls /`. Make sure that no `.env` file, key, or source code came along through a `COPY . .` in the last stage.
 </Aside>
 
 ## Summary
 
-- A multi-stage build uses several `FROM` instructions, and only the last stage becomes the final image.
-- `COPY --from=build` copies the result from an earlier stage without bringing the build tools.
-- The final image becomes much smaller and has a narrower attack surface.
-- `--target` builds up to a given stage, useful for tests and investigation.
+A multi-stage build uses several `FROM` instructions, and only the last stage becomes the final image. `COPY --from=build` copies the result from an earlier stage and leaves the build tools behind. So the final image is much smaller, and an attacker has less to work with.
+
+`--target` builds up to a certain stage, which is useful for tests and for finding problems.
+
+---
+
+**Reviewer's Note:** Checking the final image with `docker run --rm app:prod ls /` works for the Node image, but not for the Go one. A distroless image has no `ls` and no shell. For that kind of image, list the files with `docker create` followed by `docker export`, or use a tool like `dive`.

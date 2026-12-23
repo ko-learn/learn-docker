@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A few Docker commands cover almost all daily work. This chapter groups them by purpose, so you know which ones are safe and which ones delete something.
+You can drive a car without knowing every button on the dashboard. A few of them cover almost every trip, and there are one or two you'd better not press by accident. Docker is the same. This chapter groups the everyday commands by purpose, so you know which ones are safe and which ones delete something.
 
 ![Illustration for the chapter Managing Images and Containers](../../../assets/chapter-art/getting-started-image-container.svg)
 
 ## Running and looking
 
-`docker run` creates a new container from an image and starts it right away. The two most common options: `-d` runs it in the background (detached), and `--name` gives it a name that is easy to remember. After that, `docker ps` lists the containers that are running, and `docker ps -a` lists all of them, including the ones that have stopped.
+`docker run` creates a new container from an image and starts it right away. You'll use two options most often: `-d` runs it in the background (detached), and `--name` gives it a name that's easy to remember. After that, `docker ps` lists the running containers. `docker ps -a` lists all of them, including the ones that have stopped.
 
 ```bash title="Docker"
 docker run -d --name web -p 8080:80 nginx:1.27
@@ -25,11 +25,11 @@ CONTAINER ID   IMAGE        COMMAND                  STATUS         PORTS       
 3f2a9c1d7e4b   nginx:1.27   "/docker-entrypoint.…"   Up 3 seconds   0.0.0.0:8080->80/tcp   web
 ```
 
-The option `-p 8080:80` forwards port 8080 on your machine to port 80 inside the container. Now `http://localhost:8080` shows the nginx page. Notice the tag `1.27` on the image name: always name a version, because the contents of the `latest` tag can change at any time.
+The option `-p 8080:80` forwards port 8080 on your machine to port 80 inside the container. Now `http://localhost:8080` shows the nginx page. Notice the tag `1.27` on the image name. Always name a version, because the contents of the `latest` tag can change at any time.
 
 ## Logs, getting in, and stopping
 
-To know what is happening inside, `docker logs web` shows the container's output, and `docker logs -f web` keeps following it. To run a command in a container that is alive, use `docker exec`. With `-it` you get an interactive shell, useful for checking files or testing a connection.
+Do you want to know what's happening inside? `docker logs web` shows the output of the container, and `docker logs -f web` keeps following it. To run a command in a container that's alive, use `docker exec`. With `-it` you get an interactive shell, which is useful for checking files or testing a connection.
 
 ```bash title="Docker"
 docker logs --tail 2 web
@@ -45,19 +45,22 @@ web
 web
 ```
 
-`docker stop` asks the container to stop politely, and `docker rm` deletes it. Those two commands print the container's name as confirmation. A container that has been deleted can't be restored, and everything in its writable layer goes with it, unless you used a volume (covered in the Data section).
+`docker stop` asks the container to stop politely, and `docker rm` deletes it. Both commands print the name of the container to confirm it. You can't bring back a container you've deleted, and everything in its writable layer is gone too, unless you used a volume (covered in the Data section).
 
 ## Cleaning up carefully
 
-Images and containers that pile up eat disk. `docker image ls` lists local images, and `docker rmi` deletes one image. The command `docker system prune` deletes stopped containers, idle networks, and unnamed images all at once, so read the warning and don't press "y" without reading. The option `-a` on prune deletes even more, and `--volumes` touches data, so think about those two options first.
+Images and containers that pile up eat your disk space. `docker image ls` lists local images, and `docker rmi` deletes one image. The command `docker system prune` deletes stopped containers, unused networks, and unnamed images all at once, so read the warning before you press "y". With the option `-a`, prune deletes even more, and `--volumes` touches your data. Think twice before you use those two.
 
 <Aside type="tip" title="If an AI agent does the work">
-Look for `prune`, `rm -f`, and `--volumes` in an agent's Docker commands. Ask it to run `docker ps -a` and `docker volume ls` first and explain what would be lost. Also make sure the image tag names a version, not `latest`.
+Look for `prune`, `rm -f`, and `--volumes` in the Docker commands of an agent. Ask it to run `docker ps -a` and `docker volume ls` first, and to explain what would be lost. Also make sure the image tag names a version, not `latest`.
 </Aside>
 
 ## Summary
 
-- `docker run -d --name x -p A:B image` starts a container in the background with a port forwarded.
-- `docker ps -a` lists all containers, and `docker logs` and `docker exec -it` help you investigate.
-- `docker stop` then `docker rm` stops and deletes a container.
-- Name the image version, and be wary of `prune` because it deletes a lot at once.
+`docker run -d --name x -p A:B image` starts a container in the background and forwards a port. `docker ps -a` lists all containers, and `docker logs` and `docker exec -it` help you investigate. To stop and delete a container, use `docker stop` and then `docker rm`.
+
+Always name the version of an image. And be careful with `prune`, because it deletes a lot at once.
+
+---
+
+**Reviewer's Note:** `-p 8080:80` listens on every network interface, as `0.0.0.0:8080` in the output shows, so other machines on your network can reach it. On Linux, Docker also adds its own firewall rules, which can bypass tools like `ufw`. For local development, use `-p 127.0.0.1:8080:80`.

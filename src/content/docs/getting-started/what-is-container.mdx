@@ -7,21 +7,21 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-"It works on my machine, but not on yours" is an old complaint, and it is the reason containers were made. A container wraps a program together with everything it needs, so it runs the same anywhere. For you as someone who uses AI agents, there is another benefit: a container gives you a workspace you can throw away.
+Think of a lunch box. Everything you need for the meal is inside, so it doesn't matter whose kitchen you eat in. A container does that for a program: it wraps the program together with everything it needs, so it runs the same anywhere. That solves the old complaint "it works on my machine, but not on yours". If you work with AI agents, you get something extra. A container gives you a workspace that you can throw away.
 
 ![Illustration for the chapter What Is a Container](../../../assets/chapter-art/getting-started-what-is-container.svg)
 
 ## A container is not a virtual machine
 
-A virtual machine (VM) runs a complete operating system on top of imitation hardware. The result is heavy: gigabytes of disk, and minutes to start. A container is much lighter because it doesn't bring its own operating system. It is an ordinary process on the host machine, isolated by Linux kernel features so it only sees its own files, network, and processes.
+A virtual machine (VM) runs a complete operating system on top of imitation hardware. That's heavy: gigabytes of disk, and minutes to start. A container is much lighter, because it doesn't bring its own operating system. It's an ordinary process on the host machine. Features of the Linux kernel isolate it, so it only sees its own files, network, and processes.
 
-As a result, a container starts in seconds, and dozens can run at once on a laptop. On Windows and macOS, Docker Desktop runs one small Linux VM behind the scenes, and all the containers share that VM.
+That's why a container starts in seconds, and why dozens of them can run on a laptop at once. On Windows and macOS, Docker Desktop runs one small Linux VM behind the scenes, and all the containers share that VM.
 
 ## Three basic terms
 
-An image is a read-only package: a complete file system holding the program, libraries, and configuration. A container is an image that is running, with one extra writable layer on top. A registry is a place to store and download images, and the most common is Docker Hub. One image can run many containers, the way one recipe can be used to cook many times.
+An image is a read-only package. It's a complete file system that holds the program, its libraries, and its configuration. A container is an image that is running, with one extra writable layer on top. A registry is a place to store and download images, and the most common one is Docker Hub. You can run many containers from one image, just as you can cook many meals from one recipe.
 
-The example below runs the simplest container. This command depends on your machine and your internet connection, so it is only shown as an illustration.
+The example below runs the simplest container. The result depends on your machine and your internet connection, so we only show it as an illustration.
 
 ```bash title="Docker"
 docker run --rm alpine echo "hello from inside the container"
@@ -34,21 +34,20 @@ Status: Downloaded newer image for alpine:latest
 hello from inside the container
 ```
 
-Docker downloads the `alpine` image (a small Linux distribution of about 8 MB) if it isn't there yet, runs `echo` inside it, and then the container stops. The option `--rm` deletes the container when it finishes, so nothing is left behind.
+Docker downloads the `alpine` image (a small Linux distribution of about 8 MB) if it isn't there yet. It runs `echo` inside it, and then the container stops. The option `--rm` deletes the container when it finishes, so nothing is left behind.
 
 ## Isolation, not an airtight box
 
-A container is isolated, but it is not a vault. The kernel is shared, so a hole in the kernel can affect every container. A container also has the access you give it: mounted folders, open ports, and environment variables. A container run with access to your whole home folder is hardly any safer than an ordinary program.
+A container is isolated, but it isn't a vault. All containers share the kernel, so a hole in the kernel can affect every one of them. A container also has all the access you give it: mounted folders, open ports, and environment variables. If you give a container access to your whole home folder, it's hardly any safer than an ordinary program.
 
-That is why the settings you use when running a container matter as much as the container itself. The next chapters cover those settings one by one.
+So the settings you use to run a container matter as much as the container itself. The next chapters cover those settings one by one.
 
 <Aside type="tip" title="If an AI agent does the work">
-If an agent suggests `docker run`, read its options: `-v` mounts a folder from your machine, `-p` opens a port, and `--privileged` removes almost all isolation. Mount only the project folder, and refuse `--privileged` unless you fully understand why.
+If an agent suggests a `docker run` command, read its options. `-v` mounts a folder from your machine, `-p` opens a port, and `--privileged` removes almost all isolation. Mount only the project folder, and refuse `--privileged` unless you fully understand why it's needed.
 </Aside>
 
 ## Summary
 
-- A container is an isolated process that shares the kernel with the host, so it is light compared with a VM.
-- An image is a read-only package, a container is a running image, and a registry is where images are stored.
-- `docker run --rm` runs a one-off container that leaves nothing behind.
-- Container isolation has limits, and the access you give through `-v` and `-p` decides how safe it is.
+A container is an isolated process that shares the kernel with the host, so it's light compared with a VM. An image is a read-only package, a container is a running image, and a registry is where images are stored. `docker run --rm` runs a container once and leaves nothing behind.
+
+Container isolation has limits. The access you give through `-v` and `-p` decides how safe it is.

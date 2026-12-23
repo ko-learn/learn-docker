@@ -7,19 +7,19 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-An application rarely stands alone. An API needs a database, and the database shouldn't be reachable by just anyone. Docker networks make both possible, with settings you need to understand so you don't open more than necessary.
+In an office building, colleagues can call each other's desk phones, but people outside can only call the reception. Applications need the same setup. An API needs a database, and that database shouldn't be reachable by just anyone. Docker networks make both possible, but you need to understand a few settings so you don't open more than you have to.
 
 ![Illustration for the chapter Networking Between Containers](../../../assets/chapter-art/data-networking.svg)
 
 ## Published ports and internal ports
 
-By default, a container has its own network and can't be reached from outside. The option `-p HOST:CONTAINER` opens one port to your machine. With `-p 8080:80`, port 80 in the container can be reached through port 8080 on your machine. A port that isn't published stays closed to the outside, but other containers on the same network can reach it.
+By default, a container has its own network, and nobody outside can reach it. The option `-p HOST:CONTAINER` opens one port to your machine. With `-p 8080:80`, you reach port 80 in the container through port 8080 on your machine. A port that you don't publish stays closed to the outside, but other containers on the same network can still reach it.
 
-One important trap: `-p 5432:5432` opens that port on all of your machine's interfaces, so another computer on the same wifi can connect to your database. If only you need access, write `-p 127.0.0.1:5432:5432`.
+Watch out for one trap. `-p 5432:5432` opens that port on all the network interfaces of your machine, so another computer on the same wifi can connect to your database. If only you need access, write `-p 127.0.0.1:5432:5432`.
 
 ## User-defined networks and service names
 
-Containers on a user-defined network can call each other by container name, because Docker provides an internal DNS. You don't have to look up IP addresses, and you don't have to open the database port to your machine at all.
+On a network that you create yourself, containers can call each other by container name, because Docker runs its own small DNS for them. You don't have to look up IP addresses, and you don't have to open the database port to your machine at all.
 
 ```bash title="Docker"
 docker network create shop-net
@@ -33,11 +33,11 @@ f0e1d2c3b4a5...
 db:5432 - accepting connections
 ```
 
-The first container is named `db` and doesn't open any port to your machine. The second container can still reach it by using `-h db`, because both are on `shop-net`. From outside, this database is invisible.
+The first container is named `db` and doesn't open any port to your machine. The second container can still reach it with `-h db`, because both are on `shop-net`. From outside, nobody can see this database.
 
 ## Limiting outbound access
 
-A container started with the default network can reach the internet. For work that doesn't need the internet, like running tests or reading code, you can turn it off completely with `--network none`. That container can't download anything and can't send data out.
+A container on the default network can reach the internet. Some work doesn't need that, like running tests or reading code. For that, you can turn the network off completely with `--network none`. The container then can't download anything, and it can't send data out.
 
 ```bash title="Docker"
 docker run --rm --network none alpine wget -q -T 3 -O- https://example.com
@@ -50,12 +50,11 @@ wget: bad address 'example.com'
 That failure is exactly what you want. If a program misbehaves, it has no way to send files or secrets out.
 
 <Aside type="tip" title="If an AI agent does the work">
-Look for `-p` with only numbers (no `127.0.0.1:`) on a database or internal service, and ask for it to be changed. For agent work that doesn't need the internet, add `--network none`. Check the PORTS column of `docker ps` for any `0.0.0.0:` you didn't expect.
+Look for a `-p` with only numbers (no `127.0.0.1:`) on a database or an internal service, and ask the agent to change it. For agent work that doesn't need the internet, add `--network none`. Check the PORTS column of `docker ps` for any `0.0.0.0:` that you didn't expect.
 </Aside>
 
 ## Summary
 
-- `-p HOST:CONTAINER` opens a port to your machine, and without `127.0.0.1:` it is open to the whole network.
-- Containers on a user-defined network call each other by name, without opening ports to the host.
-- `--network none` cuts off network access completely.
-- Open as few ports as possible, and only to 127.0.0.1 when that is enough.
+`-p HOST:CONTAINER` opens a port to your machine. Without `127.0.0.1:` in front, it's open to the whole network. Containers on a network that you created call each other by name, so you don't need to open ports to the host.
+
+`--network none` cuts off network access completely. Open as few ports as possible, and only to 127.0.0.1 when that's enough.

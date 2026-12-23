@@ -7,7 +7,7 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A Compose file usually starts simple, then grows: an admin database, debug tools, a mock service. Not all of it needs to run all the time. Profiles and overrides let one project serve several needs without a messy file.
+A toolbox starts with a hammer and a screwdriver. A year later it's full, and you carry all of it to every small job. Compose files grow the same way: an admin tool for the database, debug tools, a mock service. You don't need all of them running all the time. With profiles and overrides, one project can serve several needs without a messy file.
 
 ![Illustration for the chapter Profiles and Override Files in Compose](../../../assets/chapter-art/compose-compose-profiles.svg)
 
@@ -46,11 +46,11 @@ docker compose up
 docker compose --profile debug up
 ```
 
-That way, tools like Adminer and Mailpit don't run in a pipeline or on a teammate's machine that doesn't need them, but they are still documented in one place.
+That way, tools like Adminer and Mailpit don't run in a pipeline, or on the machine of a teammate who doesn't need them. They're still documented in one place.
 
 ## Override files
 
-Compose automatically reads `compose.yaml` and then `compose.override.yaml` and merges them. Put the base configuration in the first file, and development adjustments in the override.
+Compose automatically reads `compose.yaml` and then `compose.override.yaml`, and merges the two. Put the base configuration in the first file, and the changes for development in the override.
 
 ```yaml title="compose.override.yaml"
 services:
@@ -62,17 +62,17 @@ services:
     command: ["npm", "run", "dev"]
 ```
 
-During development, `docker compose up` merges both: the code on the host is mounted into the container and the server runs in dev mode. For production, you don't use that override.
+During development, `docker compose up` merges both files. The code on your machine is mounted into the container, and the server runs in dev mode. For production, you leave that override out.
 
 ## Choosing files explicitly
 
-The option `-f` chooses which files are merged. The order matters: later files override earlier ones.
+With the option `-f`, you choose which files are merged. The order matters: later files override earlier ones.
 
 ```bash title="Docker"
 docker compose -f compose.yaml -f compose.prod.yaml up -d
 ```
 
-The file `compose.prod.yaml` holds things specific to production, for example a restart policy and resource limits.
+The file `compose.prod.yaml` holds the things that only production needs, for example a restart policy and resource limits.
 
 ```yaml title="compose.prod.yaml"
 services:
@@ -86,25 +86,28 @@ services:
 
 ## Looking at the merged result
 
-When a combination of files gets confusing, ask Compose to show the final configuration it works out.
+When a combination of files gets confusing, ask Compose to show you the final configuration it works out.
 
 ```bash title="Docker"
 docker compose -f compose.yaml -f compose.prod.yaml config
 ```
 
-The command `config` shows the merged YAML, and validates its syntax at the same time. It is the quickest way to answer "which value actually applies".
+The command `config` shows the merged YAML and checks its syntax at the same time. It's the quickest way to answer "which value actually applies".
 
 ## Keep the differences small
 
-The bigger the gap between dev and production, the bigger the chance of a bug that only shows up in production. Use overrides for things that really differ, like the mounted code and the log level, and leave the rest the same.
+The bigger the gap between dev and production, the bigger the chance of a bug that only shows up in production. So use overrides for things that really differ, like the mounted code and the log level, and leave the rest the same.
 
 <Aside type="tip" title="If an AI agent does the work">
-After an agent changes the Compose configuration, run `docker compose config` and read the result. Make sure a debug service didn't land in the default profile, and that a development override doesn't carry over to production.
+After an agent changes the Compose configuration, run `docker compose config` and read the result. Make sure a debug service didn't end up without a profile, where it always runs. Also make sure that a development override doesn't carry over to production.
 </Aside>
 
 ## Summary
 
-- `profiles` marks optional services that only run when requested with `--profile`.
-- `compose.override.yaml` is merged automatically for development adjustments.
-- `-f` chooses files explicitly, and later files override earlier ones.
-- `docker compose config` shows the merged result so you can check which values apply.
+`profiles` marks optional services that only run when you ask for them with `--profile`. Compose merges `compose.override.yaml` automatically, so use it for your development changes. With `-f` you choose the files yourself, and later files override earlier ones.
+
+`docker compose config` shows the merged result, so you can check which values apply.
+
+---
+
+**Reviewer's Note:** The sample opens `3000`, `8081`, and `8025` on every network interface. Anyone on the same network could then open Adminer and try to log in to the database. For local tools, write `127.0.0.1:8081:8080`, as the networking chapter explains. The images `adminer` and `axllent/mailpit` also have no version tag, so they use `latest`.

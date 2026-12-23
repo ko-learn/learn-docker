@@ -7,19 +7,19 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-An image holds a minimal operating system and dozens of packages, and each package can have a known security hole. A scanner compares the contents of the image with public vulnerability databases so you know what needs patching.
+When a car maker finds a bad part, it publishes a recall list, and you check whether your car is on it. An image scanner does that check for software. Your image holds a minimal operating system and dozens of packages, and any of them can have a known security hole. The scanner compares the contents of your image with public vulnerability databases, so you know what needs patching.
 
 ![Illustration for the chapter Scanning Images for Vulnerabilities](../../../assets/chapter-art/secure-image-scanning.svg)
 
 ## What gets scanned
 
-A scanner reads the list of packages in the image: system packages like `openssl`, and application dependencies like npm or Python packages. Each package is matched against a CVE database, where a CVE is an ID number for a reported vulnerability. The result is a list of findings with a severity: low, medium, high, and critical.
+A scanner reads the list of packages in the image. That includes system packages like `openssl`, and application dependencies like npm or Python packages. It looks up each package in a CVE database, where a CVE is an ID number for a reported vulnerability. You get a list of findings, each with a severity: low, medium, high, or critical.
 
-One thing to understand from the start: a scanner only finds vulnerabilities that are *already known*. An image that is clean today can have new findings next week, because new holes keep being reported. Scanning isn't a one-time job, it is a regular habit.
+Understand one thing from the start: a scanner only finds vulnerabilities that are *already known*. An image that's clean today can have new findings next week, because new holes keep being reported. So scanning isn't a job you do once. Make it a regular habit.
 
 ## Running Trivy
 
-Trivy is a popular open-source scanner that is easy to use. Just give it the image name.
+Trivy is a popular open-source scanner that's easy to use. Just give it the image name.
 
 ```bash title="Trivy"
 trivy image shop-api:1.4.2
@@ -36,39 +36,38 @@ Total: 14 (UNKNOWN: 0, LOW: 6, MEDIUM: 5, HIGH: 2, CRITICAL: 1)
 └───────────┴────────────────┴──────────┴───────────────────┴───────────────┘
 ```
 
-The sample output is shortened, and the CVE numbers are masked on purpose. Notice the Fixed Version column: if there is a fixed version, you just update. If it is empty, there is no patch yet and you need to judge the risk.
+We shortened the sample output, and the CVE number is masked on purpose. Look at the Fixed Version column. If there's a fixed version, you just update. If it's empty, there's no patch yet, and you need to judge the risk yourself.
 
 ## Reading the results calmly
 
-A long list of findings often feels frightening, but they aren't all equally important. A few guides for setting priorities:
+A long list of findings can feel frightening, but they aren't all equally important. Here are a few rules for deciding what comes first:
 
-- Start with critical and high findings that have a fixed version. Those are the easiest and most valuable.
-- Check whether the package is really used. A vulnerability in a tool your application never runs carries lower risk.
-- A smaller base image gives fewer findings, because it has fewer packages.
+- Start with critical and high findings that have a fixed version. They're the easiest to fix, and they help the most.
+- Check whether your app really uses the package. If the hole is in a tool that your application never runs, the risk is lower.
+- Use a smaller base image. It has fewer packages, so you get fewer findings.
 
-That is another reason to use a small base image and a multi-stage build: a package that isn't there can't be vulnerable.
+That's another reason to use a small base image and a multi-stage build: a package that isn't there can't be vulnerable.
 
 ## Putting it in the build pipeline
 
-A manual scan is easy to forget. Run it in CI, and fail the build if there are findings above the threshold you set.
+It's easy to forget a manual scan. Run it in CI, and fail the build if there are findings above the limit you set.
 
 ```bash title="CI"
 trivy image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed shop-api:1.4.2
 ```
 
-The option `--exit-code 1` makes the command fail when there are findings, `--severity` limits it to certain levels, and `--ignore-unfixed` skips holes that have no patch yet so the build isn't held hostage by something you can't fix.
+The option `--exit-code 1` makes the command fail when there are findings, and `--severity` limits it to certain levels. `--ignore-unfixed` skips holes that have no patch yet. Without it, something you can't fix could block your build.
 
 ## Updating, not only scanning
 
-A scan only finds problems. The fix is usually to rebuild the image on the newest base: pull `node:22-alpine` again, build again, and push. Schedule a regular rebuild, say weekly, even when your code hasn't changed.
+A scan only finds problems. To fix them, you usually rebuild the image on the newest base: pull `node:22-alpine` again, build again, and push. Schedule a regular rebuild, say once a week, even when your code hasn't changed.
 
 <Aside type="tip" title="If an AI agent does the work">
-If an agent says the image is safe, ask for proof: run `trivy image` yourself and read the number of critical and high findings. Watch out for fixes that silence the scanner, for example by adding to an ignore list, instead of updating the package.
+If an agent says that the image is safe, ask for proof. Run `trivy image` yourself and read the number of critical and high findings. Watch out for fixes that only silence the scanner, for example by adding a finding to an ignore list instead of updating the package.
 </Aside>
 
 ## Summary
 
-- A scanner matches the packages in an image against a CVE database and reports severity.
-- The results only cover known vulnerabilities, so scanning has to be regular.
-- Prioritize critical and high findings that have a fixed version.
-- Put it in CI and rebuild images regularly to pick up patches.
+A scanner compares the packages in an image with a CVE database and reports how severe each finding is. It only knows about vulnerabilities that have already been reported, so you have to scan regularly.
+
+Start with critical and high findings that have a fixed version. Put the scan in CI, and rebuild your images regularly to pick up patches.

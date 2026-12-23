@@ -7,19 +7,19 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-An agent that can run commands is an agent that can make mistakes with those commands. A container is the fence: the damage is limited to the space you prepared, not your whole computer.
+A new carpenter gets a workbench in the workshop, not the keys to your living room. An agent that can run commands can also make mistakes with those commands, so give it a workbench too. A container keeps the damage inside the space you prepared, away from the rest of your computer.
 
 ![Illustration for the chapter An Isolated Workspace for Agents](../../../assets/chapter-art/agent-devcontainer-for-agents.svg)
 
 ## What is protected
 
-Without isolation, an agent runs with the full rights of your account. It can read your SSH keys, delete folders outside the project, or install global packages. Inside a container, it only sees what you mount. Your home folder, keys, and other projects don't come along unless you ask for them.
+Without isolation, an agent runs with the full rights of your account. It can read your SSH keys, delete folders outside the project, or install global packages. Inside a container, it only sees what you mount. Your home folder, your keys, and your other projects stay out unless you bring them in.
 
-Isolation isn't an absolute guarantee, but it changes the worst case from "my machine is broken" to "this container gets thrown away and rebuilt".
+Isolation isn't an absolute guarantee, but it changes the worst case. Instead of "my machine is broken", you get "this container gets thrown away and rebuilt".
 
 ## A container with the project folder
 
-The basic pattern: run the container with the project folder mounted as a volume, as an ordinary user, with no extra privileges.
+The basic pattern is simple: mount the project folder as a volume, run the container as an ordinary user, and give it no extra privileges.
 
 ```bash title="Docker"
 docker run --rm -it \
@@ -32,7 +32,7 @@ docker run --rm -it \
   node:22-bookworm bash
 ```
 
-Each option has a job. `--user` runs as an ordinary user, not root. `--cap-drop ALL` drops the special Linux capabilities. `no-new-privileges` stops privilege escalation. `--memory` and `--cpus` limit resources so a runaway script can't use up your machine. The project folder is mounted at `/workspace`, so the work stays on your machine after the container is deleted.
+Each option has a job. `--user` runs the container as an ordinary user, not as root. `--cap-drop ALL` drops the special Linux capabilities. `no-new-privileges` stops a process from getting more rights. `--memory` and `--cpus` limit resources, so a runaway script can't use up your machine. The project folder is mounted at `/workspace`, so the work stays on your machine after the container is deleted.
 
 ## Limiting the network
 
@@ -42,11 +42,11 @@ An agent that can reach the internet can send data out or download something har
 docker run --rm -it --network none -v "$PWD":/workspace -w /workspace python:3.13 bash
 ```
 
-With `--network none`, the container has no network at all. For jobs that need to download dependencies, install them first in a separate step, then run the agent with no network.
+With `--network none`, the container has no network at all. If a job needs to download dependencies, install them first in a separate step, then run the agent with no network.
 
 ## Devcontainer
 
-If you use VS Code, the file `.devcontainer/devcontainer.json` defines the same environment declaratively, so the whole team uses an identical setup.
+If you use VS Code, you can describe the same environment in the file `.devcontainer/devcontainer.json`. Then the whole team uses an identical setup.
 
 ```json title="devcontainer.json"
 {
@@ -58,19 +58,18 @@ If you use VS Code, the file `.devcontainer/devcontainer.json` defines the same 
 }
 ```
 
-This file is kept in the repository, so anyone can rebuild the agent's environment identically.
+You keep this file in the repository, so anyone can rebuild the same environment for the agent.
 
 ## What not to mount into the container
 
-Be careful about what you share. Don't mount the Docker socket (`/var/run/docker.sock`), because that is the same as handing over full control of the machine. Don't mount your home folder, `~/.ssh`, or cloud credential files. If the agent needs access to one service, give it a token with narrow permissions and a short lifetime through an environment variable, not all of your credentials.
+Be careful about what you share. Don't mount the Docker socket (`/var/run/docker.sock`), because that's the same as handing over full control of the machine. Don't mount your home folder, `~/.ssh`, or files with cloud credentials. If the agent needs access to one service, don't give it all your credentials. Pass it one token with narrow permissions and a short lifetime through an environment variable.
 
 <Aside type="tip" title="If an AI agent does the work">
-Before running an agent in a container, read its `docker run` command or `devcontainer.json`. Look for `--privileged`, `docker.sock`, `-v ~/:`, and `--network host`. Those are signs the isolation already has holes in it.
+Before you run an agent in a container, read its `docker run` command or its `devcontainer.json`. Look for `--privileged`, `docker.sock`, `-v ~/:`, and `--network host`. If you see one of those, the isolation already has holes in it.
 </Aside>
 
 ## Summary
 
-- A container limits the damage from an agent's mistakes to the environment you prepared.
-- Run as an ordinary user, drop capabilities, and limit memory and CPU.
-- Turn off the network if the job doesn't need it, and give a narrow token if it does.
-- Don't mount the Docker socket, your home folder, or credentials into the container.
+A container keeps the damage from an agent's mistakes inside the environment you prepared. Run as an ordinary user, drop capabilities, and limit memory and CPU. Turn off the network if the job doesn't need it, and hand over a narrow token if it does.
+
+Don't mount the Docker socket, your home folder, or credentials into the container.

@@ -7,17 +7,17 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A volume keeps data around when a container is deleted, but that isn't a backup. If the disk breaks, the volume goes with it. A backup is a copy somewhere else that you can restore.
+Keeping your photos in an album protects them from getting lost in a drawer. It doesn't protect them from a fire. A volume is that album: it keeps the data when a container is deleted, but it isn't a backup. If the disk breaks, the volume goes with it. A backup is a copy somewhere else that you can restore.
 
 ![Illustration for the chapter Backing Up and Restoring Volumes](../../../assets/chapter-art/data-backup-volumes.svg)
 
 ## A volume is not a backup
 
-A volume is storage managed by Docker on the same machine. It protects against a container being deleted or replaced, but not against a broken disk, a lost server, or a mistaken `docker volume rm`. A real backup is kept outside that machine.
+Docker manages a volume on the same machine as the container. So it protects you when a container is deleted or replaced, but not when a disk breaks, a server is lost, or someone runs `docker volume rm` by mistake. Keep a real backup outside that machine.
 
 ## Backing up the contents of a volume
 
-A volume can't easily be opened directly from the host. The way to do it is a temporary container that mounts that volume and a backup folder, then packs the contents with `tar`.
+You can't easily open a volume directly from the host. Instead, start a temporary container that mounts both the volume and a backup folder, and let it pack the contents with `tar`.
 
 ```bash title="Docker"
 docker run --rm \
@@ -26,11 +26,11 @@ docker run --rm \
   alpine tar -czf /backup/data-shop-2026-01-15.tar.gz -C /data .
 ```
 
-The volume `data-shop` is mounted as `/data` with `:ro`, read-only, so the backup process can't damage the source. The current folder is mounted as `/backup`, where the archive is written. When it is done, the temporary container is removed by `--rm`.
+We mount the volume `data-shop` as `/data` with `:ro` (read-only), so the backup can't damage the source. We mount the current folder as `/backup`, and that's where the archive is written. When the work is done, `--rm` removes the temporary container.
 
 ## Restoring into a volume
 
-Restoring uses the same pattern in the other direction: create a new volume, then extract the archive into it.
+To restore, you do the same thing in the other direction: create a new volume, then unpack the archive into it.
 
 ```bash title="Docker"
 docker volume create data-shop-restored
@@ -40,29 +40,28 @@ docker run --rm \
   alpine tar -xzf /backup/data-shop-2026-01-15.tar.gz -C /data
 ```
 
-Restoring into a new volume, rather than overwriting the old one, gives you a chance to check the result before switching over. Once you are sure, change the service to use the new volume.
+Restore into a new volume, not over the old one. That gives you a chance to check the result before you switch. Once you're sure, change the service to use the new volume.
 
 ## Databases need special treatment
 
-Copying a database's files while it is running can produce a broken copy, because data is being written halfway through. For a database, use its own tool that produces a consistent state.
+If you copy the files of a database while it's running, you can end up with a broken copy, because the database is still in the middle of writing. For a database, use its own backup tool, which gives you a consistent copy.
 
 ```bash title="Docker"
 docker compose exec -T db pg_dump -U postgres shop > shop-2026-01-15.sql
 ```
 
-The command `pg_dump` produces a consistent SQL file that can be loaded back with `psql`. For MySQL there is `mysqldump`, and for MongoDB there is `mongodump`. A file-level backup is only safe if the database is stopped first.
+The command `pg_dump` produces a consistent SQL file that you can load back with `psql`. For MySQL there's `mysqldump`, and for MongoDB there's `mongodump`. A backup at the file level is only safe if you stop the database first.
 
 ## Automated and tested
 
-A manual backup is easy to forget. Schedule it with cron or CI, keep it in a separate location, and put the date in the file name. The thing most often missed: testing the restore. A backup that has never been restored turns out to be broken only when you need it most. Schedule a restore drill into a test volume now and then.
+It's easy to forget a manual backup. Schedule it with cron or CI, keep it in a separate location, and put the date in the file name. Most people miss one step: testing the restore. If you've never restored a backup, you may find out that it's broken on the day you need it most. So now and then, schedule a practice restore into a test volume.
 
 <Aside type="tip" title="If an AI agent does the work">
-If an agent says the data has been backed up, ask for the location of the archive and its listing with `tar -tzf`. Don't believe it until you have seen the file, and don't let it run `docker volume rm` or `docker compose down -v` without approval.
+If an agent says that the data has been backed up, ask where the archive is, and ask for its list of files with `tar -tzf`. Don't believe it until you've seen the file. And don't let the agent run `docker volume rm` or `docker compose down -v` without your approval.
 </Aside>
 
 ## Summary
 
-- A volume protects against a container being deleted, but not against losing the disk, so you still need a backup.
-- Back up with a temporary container that mounts the volume (read-only) and packs it with `tar`.
-- Restore into a new volume and check it before switching over.
-- For a database use `pg_dump` or the equivalent, and test the restore regularly.
+A volume protects you when a container is deleted, but not when you lose the disk, so you still need a backup. Make one with a temporary container that mounts the volume (read-only) and packs it with `tar`. Restore into a new volume, and check it before you switch.
+
+For a database, use `pg_dump` or a similar tool. And test the restore regularly.

@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A compose file used by a team has to be readable by everyone, but the database password must not be committed with it. This chapter shows how to separate the two, and how to make sure a service is really ready before it is used.
+A recipe can hang on the kitchen wall for everyone to read. The code of the safe shouldn't be on it. A compose file is that recipe: the whole team needs to read it, but nobody should commit the database password with it. This chapter shows how to keep the two apart, and how to make sure a service is really ready before others use it.
 
 ![Illustration for the chapter Environment and Healthchecks](../../../assets/chapter-art/compose-compose-env-health.svg)
 
 ## Configuration outside the compose file
 
-Compose reads a `.env` file in the same folder and fills in the variables you write as `${NAME}`. That way the compose file only holds references, and the real values live in `.env`, which is listed in `.gitignore`. Also provide a `.env.example` with the variable names and sample values, so a new team member knows what to fill in.
+Compose reads a `.env` file in the same folder and fills in the variables that you write as `${NAME}`. So the compose file only holds references, and the real values live in `.env`, which you list in `.gitignore`. Also add a `.env.example` with the variable names and sample values, so a new team member knows what to fill in.
 
 ```text title=".env.example"
 POSTGRES_PASSWORD=change-me
@@ -34,11 +34,11 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
 ```
 
-The form `${API_PORT:-3000}` gives a default value, and `${POSTGRES_PASSWORD:?message}` refuses to run compose if the variable is empty. The syntax is the same as in the shell. The command `docker compose config` shows the final result after every variable is filled in, useful for checking without running anything.
+The form `${API_PORT:-3000}` gives a default value. With `${POSTGRES_PASSWORD:?message}`, Compose refuses to run if the variable is empty. The syntax is the same as in the shell. The command `docker compose config` shows the final result after every variable is filled in, so you can check it without running anything.
 
 ## Healthchecks and start order
 
-`depends_on` on its own only waits for the other container to start, not to be ready. A database needs a few seconds before it accepts connections, and an API that connects too early will fail. A healthcheck solves it: Docker runs a command at intervals, and marks the service `healthy` when the command succeeds. Then `depends_on` with `condition: service_healthy` waits for that mark.
+On its own, `depends_on` only waits until the other container has started, not until it's ready. A database needs a few seconds before it accepts connections, and an API that connects too early will fail. A healthcheck solves this. Docker runs a command every so often, and marks the service `healthy` when the command succeeds. With `condition: service_healthy`, `depends_on` waits for that mark.
 
 ```yaml title="Compose"
 services:
@@ -62,19 +62,22 @@ shop-db-1    postgres:17   Up 12 seconds (healthy)
 shop-api-1   shop-api      Up 6 seconds
 ```
 
-The `(healthy)` status shows up after `pg_isready` succeeds, and only after that does the API start. Without this, an app often crashes on its first start, then "heals itself" after a restart, which is confusing.
+The `(healthy)` status shows up after `pg_isready` succeeds, and only then does the API start. Without this, an app often crashes on its first start and then "heals itself" after a restart, which is confusing.
 
 ## Secrets and git
 
-Make sure `.env` is in `.gitignore`, and run `git status` to confirm it isn't tracked. If a secret has already been committed, deleting the file isn't enough because the git history still has it. Treat the secret as leaked and change its value.
+Make sure `.env` is in `.gitignore`, and run `git status` to confirm that git doesn't track it. If a secret has already been committed, deleting the file isn't enough, because the git history still has it. Treat the secret as leaked and change its value.
 
 <Aside type="tip" title="If an AI agent does the work">
-Make sure the agent writes `.env.example` with fake values, rather than copying the real `.env`. Run `git check-ignore .env` (it should print `.env`) and `docker compose config | grep -i password` to see whether a secret is hardcoded in the compose file.
+Make sure the agent writes `.env.example` with fake values and doesn't copy the real `.env`. Run `git check-ignore .env` (it should print `.env`) and `docker compose config | grep -i password` to see whether a secret is hardcoded in the compose file.
 </Aside>
 
 ## Summary
 
-- A compose file uses `${VAR}` and reads the values from a `.env` that git ignores.
-- `${VAR:-default}` gives a default value, and `${VAR:?message}` rejects an empty value.
-- A healthcheck together with `condition: service_healthy` makes a service wait until its dependency is really ready.
-- Provide `.env.example`, and change any secret that has already gone into git.
+A compose file uses `${VAR}` and reads the values from a `.env` file that git ignores. `${VAR:-default}` gives a default value, and `${VAR:?message}` rejects an empty one. If you combine a healthcheck with `condition: service_healthy`, a service waits until the one it depends on is really ready.
+
+Provide a `.env.example`, and change any secret that has already gone into git.
+
+---
+
+**Reviewer's Note:** `docker compose config` fills in the variables first, so the output shows the password either way, and it prints the real secret on your screen. To see whether a value is hardcoded, use `docker compose config --no-interpolate`, or search the compose file itself. A hardcoded value then shows up as plain text instead of `${...}`.

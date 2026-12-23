@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A big image is slow to download, slow to start, and carries many programs that are never used while the app runs. Every extra program is a potential hole. A small image is faster and safer at the same time.
+The less you pack, the faster you get through the airport, and the less there is to steal. A big image is slow to download and slow to start, and it carries many programs that the running app never uses. Every extra program could have a security hole. A small image is faster and safer at the same time.
 
 ![Illustration for the chapter Small Images with Multi-stage Builds](../../../assets/chapter-art/secure-small-images.svg)
 
 ## Build and runtime are different
 
-For an application that has to be compiled, like TypeScript or Go, you need a compiler, development libraries, and a lot of tools at build time. But when it runs, all that is needed is the compiled result. A multi-stage build separates those two phases in one Dockerfile: the first stage builds, and the second stage only copies the result.
+If your application has to be compiled, like TypeScript or Go, you need a compiler, development libraries, and a lot of tools at build time. When it runs, it only needs the compiled result. A multi-stage build separates those two phases in one Dockerfile. The first stage builds, and the second stage only copies the result.
 
 ```dockerfile title="Dockerfile"
 FROM node:22 AS build
@@ -32,11 +32,11 @@ USER node
 CMD ["node", "dist/server.js"]
 ```
 
-The `build` stage uses a full Node image and installs all the dependencies, including the development ones. The final stage starts from a much smaller alpine image, installs only the production dependencies, and copies the `dist` folder from the first stage with `COPY --from=build`. Everything in the first stage is left out of the final image.
+The `build` stage uses a full Node image and installs all the dependencies, including the ones for development. The final stage starts from a much smaller alpine image. It installs only the production dependencies, and copies the `dist` folder from the first stage with `COPY --from=build`. Everything else in the first stage stays out of the final image.
 
 ## Comparing sizes
 
-The result is easy to see with `docker image ls`. The real size depends on your application, but the gap is usually big.
+You can see the result with `docker image ls`. The real size depends on your application, but the gap is usually big.
 
 ```bash title="Docker"
 docker image ls shop-api
@@ -48,11 +48,11 @@ shop-api     single   5e4d3c2b1a09   1.12GB
 shop-api     multi    7a6b5c4d3e2f   184MB
 ```
 
-A gap of more than five times isn't unusual. The choice of base image matters too: `-alpine` and `-slim` are smaller than the full versions, with the note that alpine uses a different C library and sometimes causes problems with native modules.
+A gap of more than five times isn't unusual. The choice of base image matters too: `-alpine` and `-slim` are smaller than the full versions. Keep in mind that alpine uses a different C library, which sometimes causes problems with native modules.
 
 ## Scanning for vulnerabilities
 
-A small image does reduce risk, but the packages that remain can still have known holes. A scanner like `docker scout cves` or Trivy reads the contents of the image and matches them against a vulnerability database. Run it before the image is used for real, and update the base image regularly because new holes keep being found.
+A small image lowers the risk, but the packages that are left can still have known holes. A scanner like `docker scout cves` or Trivy reads the contents of the image and compares them with a database of vulnerabilities. Run it before you use the image for real. Update the base image regularly too, because people keep finding new holes.
 
 ```bash title="Docker"
 docker scout cves shop-api:multi --only-severity critical,high
@@ -62,15 +62,14 @@ docker scout cves shop-api:multi --only-severity critical,high
     0C     2H     5M     3L  
 ```
 
-The summary gives the number of vulnerabilities by severity: critical, high, medium, low. Focus first on the critical and high ones that have a fix available.
+The summary counts the vulnerabilities by severity: critical, high, medium, low. Start with the critical and high ones that already have a fix.
 
 <Aside type="tip" title="If an AI agent does the work">
-If an agent writes a single-stage Dockerfile for a compiled application, ask for a multi-stage one. Compare the `docker image ls` results before and after, and run the scanner. Check that the final stage doesn't copy `.env`, `.git`, or the development `node_modules` folder.
+If an agent writes a single-stage Dockerfile for a compiled application, ask for a multi-stage one. Compare the output of `docker image ls` before and after, and run the scanner. Check that the final stage doesn't copy `.env`, `.git`, or the `node_modules` folder from development.
 </Aside>
 
 ## Summary
 
-- A multi-stage build separates the build stage from the runtime stage in one Dockerfile.
-- `COPY --from=build` takes only the finished result, and the rest is left out of the final image.
-- A `-slim` or `-alpine` base image is smaller, but test your app because the libraries differ.
-- Scan the image with `docker scout` or Trivy, and update the base image regularly.
+A multi-stage build separates building from running in one Dockerfile. `COPY --from=build` takes only the finished result, and everything else stays out of the final image. A `-slim` or `-alpine` base image is smaller, but test your app on it, because the libraries differ.
+
+Scan the image with `docker scout` or Trivy, and update the base image regularly.

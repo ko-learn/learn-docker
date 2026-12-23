@@ -7,24 +7,24 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-When you run `docker build .`, the dot isn't just the location of the Dockerfile. It is the build context: the whole contents of the folder, sent to Docker to use during the build. Anything in there can be copied into the image.
+Imagine sending your cook to the store with your whole house in the truck, just because the shopping list is somewhere inside. That's what can happen when you run `docker build .`. The dot doesn't only say where the Dockerfile is. It's the build context: the whole contents of the folder, sent to Docker to use during the build. Anything in there can be copied into the image.
 
 ![Illustration for the chapter Build Context and .dockerignore](../../../assets/chapter-art/image-dockerignore-context.svg)
 
 ## What gets sent
 
-Docker packs up the whole context folder before the build starts. If your project has a `node_modules` hundreds of megabytes thick, a `.git` folder, and log files, all of it is sent, even if the Dockerfile doesn't use it. The build output shows the size.
+Docker packs up the whole context folder before the build starts. Your project may have a `node_modules` folder of hundreds of megabytes, a `.git` folder, and log files. All of it is sent, even if the Dockerfile doesn't use it. The build output shows the size.
 
 ```text title="Output"
  => [internal] load build context
  => => transferring context: 412.3MB
 ```
 
-A 412 MB context for a small app is a sign of trouble. The build is slow from the very first step, and the risk is more serious: the instruction `COPY . .` will copy all of that into the image.
+A 412 MB context for a small app is a sign of trouble. The build is slow from the very first step. The bigger risk is that the instruction `COPY . .` copies all of it into the image.
 
 ## The .dockerignore file
 
-The `.dockerignore` file at the root of the context lists patterns to leave out, in a format like `.gitignore`. Docker ignores them before sending the context.
+In the `.dockerignore` file at the root of the context, you list patterns to leave out, in a format like `.gitignore`. Docker skips those files before it sends the context.
 
 ![The flow of the build context](../../../assets/diagrams/docker-context.svg)
 
@@ -40,49 +40,52 @@ docker-compose*.yml
 coverage
 ```
 
-Once this file exists, the size of the context drops sharply.
+Once this file exists, the context gets much smaller.
 
 ```text title="Output"
  => => transferring context: 38.1kB
 ```
 
-From 412 MB to 38 kB. The build starts faster, and the cache is steadier because changes to ignored files no longer invalidate the `COPY . .` layer.
+It went from 412 MB to 38 kB. The build starts faster. The cache also stays valid more often, because a change to an ignored file no longer forces Docker to rebuild the `COPY . .` layer.
 
 ## The security reason
 
-The most important thing `.dockerignore` does is prevent leaks. A `.env` file holds API keys and passwords. If it gets copied into the image through `COPY . .`, anyone who can pull that image can read it, and deleting it in a later layer doesn't help because the old layer is still there.
+Most of all, `.dockerignore` prevents leaks. A `.env` file holds API keys and passwords. If `COPY . .` copies it into the image, anyone who can pull that image can read it. Deleting it in a later layer doesn't help, because the old layer is still there.
 
-The `.git` folder is also risky: its history can hold secrets that were once committed and then deleted. Always put `.env*` and `.git` in `.dockerignore`.
+The `.git` folder is risky too. Its history can hold secrets that someone committed once and deleted later. Always put `.env*` and `.git` in `.dockerignore`.
 
 ## Excluding with exceptions
 
-A pattern with an exclamation mark brings back something that was excluded. This is useful when you ignore a folder but need one file inside it.
+A pattern with an exclamation mark brings back something that was excluded. Use it when you ignore a folder but need one file inside it.
 
 ```text title=".dockerignore with an exception"
 docs
 !docs/README.md
 ```
 
-Patterns are read from top to bottom, and the last one wins. So put an exception after the rule it works against.
+Docker reads the patterns from top to bottom, and the last one that matches wins. So put an exception after the rule that it changes.
 
 ## Checking what is inside the image
 
-To make sure unwanted files didn't get in, look inside the finished image.
+Do you want to be sure that no unwanted files got in? Look inside the finished image.
 
 ```bash title="Docker"
 docker run --rm app:latest ls -la /app
 docker history app:latest
 ```
 
-The first command lists the contents of the app folder inside the image. Make sure there is no `.env`, `.git`, or folder that should have been ignored.
+The first command lists the contents of the app folder inside the image. Make sure you don't see `.env`, `.git`, or any folder that should have been ignored.
 
 <Aside type="tip" title="If an AI agent does the work">
-When an agent writes a Dockerfile with `COPY . .`, ask whether `.dockerignore` exists and what is in it. Ask it to show the context size before and after, and look for `.env` inside the image with `docker run --rm app ls -a /app`.
+When an agent writes a Dockerfile with `COPY . .`, ask whether there's a `.dockerignore` and what's in it. Ask for the context size before and after, and look for `.env` inside the image with `docker run --rm app ls -a /app`.
 </Aside>
 
 ## Summary
 
-- The build context is the whole folder sent to Docker, not only the Dockerfile.
-- `.dockerignore` filters the context so builds are faster and the cache is steadier.
-- Always ignore `.git`, `node_modules`, and `.env*` so secrets don't go into the image.
-- Check the contents of the finished image to make sure unwanted files didn't come along.
+The build context is the whole folder you send to Docker, not only the Dockerfile. `.dockerignore` filters it, so builds are faster and the cache stays valid more often.
+
+Always ignore `.git`, `node_modules`, and `.env*`, so no secrets go into the image. Then check the contents of the finished image, to make sure no unwanted files came along.
+
+---
+
+**Reviewer's Note:** The part about sending everything describes the old builder. BuildKit, the default today, only transfers the files that the Dockerfile really asks for, so a big context mostly hurts when you use `COPY . .`. Also, patterns in `.dockerignore` start at the root of the context, so `.env` and `node_modules` don't match files in subfolders. Use `**/.env*` and `**/node_modules` for those.

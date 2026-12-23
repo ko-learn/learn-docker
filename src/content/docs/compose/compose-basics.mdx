@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Running an API, a database, and a cache with three long `docker run` commands gets tiring fast and is easy to mistype. Docker Compose moves everything into one file that can be read, kept in git, and run with one command.
+If you had to start every musician in an orchestra by hand, the concert would never begin on time. That's how it feels to run an API, a database, and a cache with three long `docker run` commands, and it's easy to mistype one. Docker Compose puts everything into one file. You can read it, keep it in git, and run it with one command.
 
 ![Illustration for the chapter Compose Basics](../../../assets/chapter-art/compose-compose-basics.svg)
 
 ## One file for the whole system
 
-A compose file is written in YAML. Under `services`, each service is one container. The key `image` or `build` says where the image comes from, `ports` opens ports, `volumes` mounts data, and `depends_on` sets the start order. A service name automatically becomes a host name on the shared network, so the API can connect to the database through `db`.
+You write a compose file in YAML. Under `services`, each service is one container. The key `image` or `build` says where the image comes from, `ports` opens ports, `volumes` mounts data, and `depends_on` sets the start order. The name of a service automatically becomes a host name on the shared network, so the API can connect to the database through `db`.
 
 ```yaml title="Compose"
 services:
@@ -36,11 +36,11 @@ volumes:
   dbdata:
 ```
 
-Notice that the database doesn't open any port to the host, because only the API needs to reach it. The API port is also limited to `127.0.0.1`. The volume `dbdata` is declared below and used by `db`.
+Notice that the database doesn't open any port to the host, because only the API needs to reach it. The API port is limited to `127.0.0.1` as well. The volume `dbdata` is declared at the bottom and used by `db`.
 
 ## Everyday commands
 
-`docker compose up -d` builds images if needed, creates the network and volumes, then starts all the services in the background. `docker compose ps` shows their status, and `docker compose logs -f api` follows the log of one service. To stop, `docker compose down` stops and removes the containers and the network, but the volumes stay safe.
+`docker compose up -d` builds the images if it needs to, creates the network and the volumes, then starts all the services in the background. `docker compose ps` shows their status, and `docker compose logs -f api` follows the log of one service. To stop, run `docker compose down`. It stops and removes the containers and the network, but your volumes stay safe.
 
 ```bash title="Docker"
 docker compose up -d
@@ -58,19 +58,22 @@ shop-db-1    postgres:17   Up 5 seconds   5432/tcp
  Container shop-db-1   Removed
 ```
 
-The PORTS column confirms that Postgres is only reachable inside the network, and the API is open to localhost. The project name (`shop`) is taken from the folder name.
+The PORTS column confirms it: you can only reach Postgres inside the network, and the API is open to localhost. Compose takes the project name (`shop`) from the folder name.
 
 ## Be careful with down -v
 
-The option `-v` on `docker compose down` also deletes the volumes, and that means all the database data is gone. Run that command only when you really want to start from zero. The same goes for `docker compose rm -v`.
+With the option `-v`, `docker compose down` also deletes the volumes, and then all your database data is gone. Run that command only when you really want to start from zero. The same goes for `docker compose rm -v`.
 
 <Aside type="tip" title="If an AI agent does the work">
-Before approving `docker compose down -v` or a change to the `volumes` section, ask what data is stored there. Also check that an agent's compose file doesn't use `latest`, doesn't open the database port to the whole network, and doesn't write production secrets straight into the file.
+Before you approve `docker compose down -v` or a change to the `volumes` section, ask what data is stored there. Also check that the compose file from the agent doesn't use `latest`, doesn't open the database port to the whole network, and doesn't contain production secrets.
 </Aside>
 
 ## Summary
 
-- A compose file defines several services, ports, volumes, and start order in one YAML file.
-- A service name becomes a host name on the shared network, so the API calls the database through `db`.
-- `docker compose up -d`, `ps`, `logs`, and `down` manage its life cycle.
-- `down -v` deletes volumes and their data, so use it deliberately.
+A compose file defines several services, their ports, volumes, and start order in one YAML file. The name of a service becomes a host name on the shared network, so the API reaches the database through `db`. You manage everything with `docker compose up -d`, `ps`, `logs`, and `down`.
+
+`down -v` deletes the volumes and their data, so only use it on purpose.
+
+---
+
+**Reviewer's Note:** `docker compose rm -v` is less dangerous than the text suggests. It only removes anonymous volumes that belong to stopped containers, and it leaves named volumes like `dbdata` alone. `docker compose down -v` is the one that deletes named volumes.

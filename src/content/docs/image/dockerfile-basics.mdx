@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A Dockerfile is a recipe for making an image: a list of steps Docker runs from top to bottom. With a written recipe, anyone can build the same image, and an agent can read it to understand how the application runs.
+A Dockerfile is a recipe for an image: a list of steps that Docker runs from top to bottom. Because the recipe is written down, anyone can build the same image. An agent can read it too, and see how the application runs.
 
 ![Illustration for the chapter Dockerfile Basics](../../../assets/chapter-art/image-dockerfile-basics.svg)
 
 ## A recipe for a Node app
 
-The example below wraps a small Node app. Each line is one instruction. `FROM` chooses the base image. `WORKDIR` sets the working folder inside the image. `COPY` copies files from your machine into the image. `RUN` runs a command while the image is being built. `CMD` sets the command that runs when the container starts.
+The example below packs a small Node app into an image. Each line is one instruction. `FROM` chooses the base image. `WORKDIR` sets the working folder inside the image. `COPY` copies files from your machine into the image. `RUN` runs a command while the image is being built. `CMD` sets the command that runs when the container starts.
 
 ```dockerfile title="Dockerfile"
 FROM node:22-alpine
@@ -25,11 +25,11 @@ EXPOSE 3000
 CMD ["node", "server.js"]
 ```
 
-Notice the order: the `package.json` file is copied and the dependencies are installed before all the code is copied. That order isn't an accident, and the reason is explained in the layers and cache chapter. `EXPOSE` is only documentation about the port the app uses. The port is really opened through `-p` when you run the container.
+Look at the order. We copy `package.json` and install the dependencies before we copy all the code. We do that on purpose, and the chapter on layers and the cache explains why. `EXPOSE` only documents which port the app uses. The port is really opened with `-p` when you run the container.
 
 ## Building and running
 
-From the folder that holds the Dockerfile, `docker build` reads that recipe and produces an image. The option `-t` gives it a name and tag, and the dot at the end means "use this folder as the context".
+In the folder that holds the Dockerfile, `docker build` reads the recipe and produces an image. The option `-t` gives it a name and a tag, and the dot at the end means "use this folder as the context".
 
 ```bash title="Docker"
 docker build -t shop-api:1.0 .
@@ -47,25 +47,28 @@ docker run --rm -p 3000:3000 shop-api:1.0
 Server listening on port 3000
 ```
 
-Each step is built in order, and the final result is an image named `shop-api:1.0`. After that the container can run on any machine that has Docker, with no need to install Node first.
+Docker builds each step in order, and the final result is an image named `shop-api:1.0`. After that, the container can run on any machine that has Docker, without installing Node first.
 
 ## CMD, ENTRYPOINT, and the array form
 
-`CMD` should be written as a JSON array like `["node", "server.js"]`. This form runs the program directly, so it receives the stop signal properly. The plain text form wraps the command in a shell, and the signal may never reach your app. The result is that `docker stop` waits ten seconds and then forces it to stop.
+Write `CMD` as a JSON array, like `["node", "server.js"]`. This form runs the program directly, so it receives the stop signal properly. The plain text form wraps the command in a shell, and then the signal may never reach your app. You'll notice it when `docker stop` waits ten seconds and then kills the container.
 
-You can also override `CMD` when running: `docker run shop-api:1.0 node --version` runs that command in place of the server.
+You can also override `CMD` when you run the image: `docker run shop-api:1.0 node --version` runs that command in place of the server.
 
 ## The .dockerignore file
 
-`COPY . .` copies everything, including `node_modules`, `.git`, and `.env`. The `.dockerignore` file holds a list of what to leave out, in a format like `.gitignore`. Without it, the secrets in `.env` can get baked into the image, and anyone who gets that image can read them.
+`COPY . .` copies everything, including `node_modules`, `.git`, and `.env`. In the `.dockerignore` file you list what to leave out, in a format like `.gitignore`. Without that file, the secrets in `.env` can end up inside the image, and anyone who gets the image can read them.
 
 <Aside type="tip" title="If an AI agent does the work">
-When an agent writes a Dockerfile, check three things: the base image names a version (not `latest`), `.dockerignore` exists and lists `.env` and `.git`, and there are no secrets in an `ENV` or `RUN` line. Run `docker history shop-api:1.0` to see what each layer holds.
+When an agent writes a Dockerfile, check three things. The base image names a version (not `latest`). `.dockerignore` exists and lists `.env` and `.git`. And there are no secrets in an `ENV` or `RUN` line. Run `docker history shop-api:1.0` to see what each layer holds.
 </Aside>
 
 ## Summary
 
-- A Dockerfile is a recipe that Docker reads from top to bottom to make an image.
-- `FROM`, `WORKDIR`, `COPY`, `RUN`, and `CMD` are the instructions used most.
-- `docker build -t name:tag .` builds an image from the current folder.
-- Write `CMD` as a JSON array, and always have a `.dockerignore`.
+A Dockerfile is a recipe that Docker reads from top to bottom to make an image. You'll use `FROM`, `WORKDIR`, `COPY`, `RUN`, and `CMD` the most. `docker build -t name:tag .` builds an image from the current folder.
+
+Write `CMD` as a JSON array, and always have a `.dockerignore`.
+
+---
+
+**Reviewer's Note:** The array form alone doesn't fix slow stops for Node. The program runs as process 1 in the container, and Linux ignores `SIGTERM` for process 1 unless the program handles it. Add a `process.on('SIGTERM', ...)` handler that closes the server, or run the container with `docker run --init`. This Dockerfile also runs as root. Adding `USER node` before `CMD` is safer.

@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A container running behind the scenes needs to be watched. Two things are the most basic: reading what it says through its logs, and seeing how many resources it uses.
+You can't see inside a running engine, so a car has a dashboard and makes noises you learn to recognize. A container that runs in the background needs the same attention. Start with two basics: read what it says in its logs, and look at how many resources it uses.
 
 ![Illustration for the chapter Container Logs and Monitoring](../../../assets/chapter-art/data-logs-monitoring.svg)
 
 ## Logs from standard output
 
-Docker captures whatever a process writes to standard output and standard error, and keeps it as the container's log. Because of that, an application in a container should write its logs to the screen, not to a file inside the container.
+Docker catches everything a process writes to standard output and standard error, and keeps it as the log of the container. So an application in a container should write its logs to the screen, not to a file inside the container.
 
 ```bash title="Docker"
 docker logs shop-api
@@ -21,11 +21,11 @@ docker logs --tail 50 shop-api
 docker logs -f --since 10m shop-api
 ```
 
-The first command shows all the logs. `--tail 50` shows only the last 50 lines. The option `-f` follows the log live, and `--since 10m` limits it to the last ten minutes. The combination `-f --since` is the most common way to investigate a problem that just happened.
+The first command shows all the logs. `--tail 50` shows only the last 50 lines. The option `-f` follows the log live, and `--since 10m` limits it to the last ten minutes. When you look into a problem that just happened, you'll usually combine them as `-f --since`.
 
 ## Limit the log size
 
-By default, logs are kept on the host's disk with no limit. A chatty container can slowly fill the disk, and that is one of the most frequent causes of a full server. Set up rotation in the configuration.
+By default, Docker keeps logs on the disk of the host with no limit. A chatty container can slowly fill the disk, and that's one of the most common reasons why a server is full. So set up rotation in the configuration.
 
 ```yaml title="compose.yaml"
 services:
@@ -38,11 +38,11 @@ services:
         max-file: "3"
 ```
 
-With that setting, each container keeps at most three files of 10 MB each. The oldest logs are dropped automatically. At a larger scale, send logs to a central system through another driver, so the logs remain even if the container is deleted.
+With that setting, each container keeps at most three files of 10 MB each, and the oldest logs are dropped automatically. At a larger scale, use another driver to send logs to a central system. Then you still have the logs after the container is deleted.
 
 ## docker stats
 
-To see resource use live, use `docker stats`. It shows CPU, memory, network, and disk per container.
+To see live how many resources your containers use, run `docker stats`. It shows CPU, memory, network, and disk for each container.
 
 ```text title="docker stats"
 CONTAINER ID   NAME        CPU %   MEM USAGE / LIMIT   MEM %   NET I/O
@@ -50,11 +50,11 @@ a1b2c3d4e5f6   shop-api    2.31%   182MiB / 512MiB     35.5%   4.2MB / 1.8MB
 f6e5d4c3b2a1   shop-db     0.85%   301MiB / 1GiB       29.4%   1.1MB / 3.9MB
 ```
 
-Notice the memory column. A container that gets close to its memory limit can be killed by the system (OOM kill), and that shows up as a sudden restart. Memory use that keeps climbing and never drops points to a leak.
+Look at the memory column. When a container gets close to its memory limit, the system may kill it (this is called an OOM kill), and you see that as a sudden restart. If the memory use keeps climbing and never drops, you probably have a leak.
 
 ## Healthchecks
 
-A container that is running isn't necessarily healthy. A process can be alive but stuck. A healthcheck runs a command at intervals to make sure the application really responds.
+A running container isn't always a healthy one. A process can be alive but stuck. A healthcheck runs a command every so often to make sure that the application really responds.
 
 ```yaml title="compose.yaml"
 services:
@@ -67,19 +67,22 @@ services:
       retries: 3
 ```
 
-After three failures in a row, the container's status becomes `unhealthy`. An orchestrator like Swarm or Kubernetes can use that signal to restart it or to stop sending it traffic.
+After three failures in a row, the status of the container becomes `unhealthy`. An orchestrator like Swarm or Kubernetes can use that signal to restart it, or to stop sending it traffic.
 
 ## From logs to monitoring
 
-For more than reading logs by hand, collect metrics and logs in one place and set up alerts for the conditions that matter. The basics are the same as in the Observability site: logs answer what happened, and metrics answer how often.
+When reading logs by hand isn't enough anymore, collect metrics and logs in one place, and set up alerts for the conditions that matter. The basics are the same as on the Observability site: logs tell you what happened, and metrics tell you how often.
 
 <Aside type="tip" title="If an AI agent does the work">
-Check an agent's configuration for two things: there is a log size limit (`max-size`), and there is a healthcheck on the important services. Without both, a problem only shows up when the disk is full or the service is already stuck.
+Check the agent's configuration for two things: a limit on the log size (`max-size`), and a healthcheck on the important services. Without them, you only notice a problem when the disk is full or the service is already stuck.
 </Aside>
 
 ## Summary
 
-- An application should write logs to standard output so they can be read through `docker logs`.
-- Use `--tail`, `-f`, and `--since` to filter logs, and limit their size with `max-size` and `max-file`.
-- `docker stats` shows CPU and memory, and memory that nears its limit risks being killed.
-- A healthcheck makes sure a container isn't just alive but really healthy.
+An application should write its logs to standard output, so you can read them with `docker logs`. Use `--tail`, `-f`, and `--since` to filter them, and limit their size with `max-size` and `max-file`. `docker stats` shows CPU and memory. When memory gets close to its limit, the container may be killed.
+
+A healthcheck tells you that a container is really healthy, not just alive.
+
+---
+
+**Reviewer's Note:** Kubernetes ignores the healthcheck from Docker or Compose. It uses its own liveness and readiness probes. Swarm does replace unhealthy containers, but plain Docker and Compose only change the status and don't restart anything. The sudden restart after an OOM kill also needs a restart policy. Without one, the container just stays stopped.

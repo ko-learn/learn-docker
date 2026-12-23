@@ -7,19 +7,19 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-An agent that can run commands has as much power as the user who runs it. If it runs straight on your laptop, a single bad command can delete your home folder or read your SSH key. A container sets a boundary: the agent can only damage what you allow.
+Children play in a sandbox because whatever they do there, the sand stays in the box. You want the same for an AI agent. An agent that can run commands has as much power as the user who runs it. If it runs straight on your laptop, one bad command can delete your home folder or read your SSH key. A container draws a line: the agent can only damage what you allow.
 
 ![Illustration for the chapter A Sandbox for AI Agents](../../../assets/chapter-art/agent-sandbox.svg)
 
 ## The principle of a sandbox
 
-A good sandbox limits four things. First, files: only the project folder is visible. Second, secrets: no cloud keys or production `.env` inside. Third, the network: closed, or limited to what is needed. Fourth, resources: there is a memory and CPU limit, so a program that runs out of control can't use up your machine.
+A good sandbox limits four things. First, files: the agent only sees the project folder. Second, secrets: there are no cloud keys and no production `.env` inside. Third, the network: it's closed, or limited to what the work needs. Fourth, resources: there's a limit on memory and CPU, so a program that runs out of control can't use up your machine.
 
-Notice that a sandbox isn't an absolute guarantee. A container shares the kernel with the host, so for truly hostile code you need an extra layer like a VM. But for an agent you trust, under supervision, a restricted container already removes most of the everyday risk.
+A sandbox isn't an absolute guarantee. A container shares the kernel with the host, so for code that's truly hostile you need an extra layer, like a VM. But for an agent you trust, with you watching, a restricted container already removes most of the everyday risk.
 
 ## An example of a restricted command
 
-The command below runs a shell in the project folder with all those limits. The option `--user` uses your own user ID so the resulting files aren't owned by root, `--memory` and `--cpus` limit resources, and `--pids-limit` prevents a fork bomb.
+The command below runs a shell in the project folder with all those limits. The option `--user` uses your own user ID, so the files it creates don't belong to root. `--memory` and `--cpus` limit resources, and `--pids-limit` stops a fork bomb, which is a program that keeps starting copies of itself.
 
 ```bash title="Docker"
 docker run --rm -it \
@@ -41,21 +41,24 @@ wget: bad address 'example.com'
 cat: can't open '/home/.ssh/id_rsa': No such file or directory
 ```
 
-Inside, the agent sees the project folder, can't reach the internet, and can't find your SSH key because the home folder isn't mounted. If it breaks something in `/work`, git on your machine can restore it.
+Inside, the agent sees the project folder. It can't reach the internet, and it can't find your SSH key, because your home folder isn't mounted. If it breaks something in `/work`, git on your machine can restore it.
 
 ## Loosening only as needed
 
-Plenty of real work needs the internet, for example `npm install`. A good approach has two steps: install the dependencies first with the network open, then run the agent or the tests with `--network none`. If the agent needs to call an API, open only that, for example through a proxy that only allows certain domains.
+Plenty of real work needs the internet, for example `npm install`. A good way to handle that has two steps. Install the dependencies first with the network open, then run the agent or the tests with `--network none`. If the agent needs to call an API, open only that, for example through a proxy that only allows certain domains.
 
-Never mount `/var/run/docker.sock` into a sandbox. That socket gives full control over Docker on your machine, so the container can start other containers with any rights, and the sandbox is pointless.
+Never mount `/var/run/docker.sock` into a sandbox. That socket gives full control over Docker on your machine. The container could then start other containers with any rights it likes, and your sandbox would be useless.
 
 <Aside type="tip" title="If an AI agent does the work">
-Before running an agent in a container, check five things in your command: `-v` is only the project folder, there is no `--privileged`, there is no `docker.sock`, there is `--network none` or a restricted network, and there is a `--memory` limit. When it is done, read `git status` to see what changed.
+Before you run an agent in a container, check five things in your command. `-v` is only the project folder. There's no `--privileged`. There's no `docker.sock`. There's `--network none` or a restricted network. And there's a `--memory` limit. When the agent is done, read `git status` to see what changed.
 </Aside>
 
 ## Summary
 
-- A sandbox limits the files, secrets, network, and resources an agent can touch.
-- Mount only the project folder, drop capabilities, and use `--network none` when you can.
-- Limit `--memory`, `--cpus`, and `--pids-limit` so a runaway program doesn't damage the machine.
-- Don't mount `docker.sock` or use `--privileged` in a sandbox.
+A sandbox limits the files, secrets, network, and resources that an agent can touch. Mount only the project folder, drop capabilities, and use `--network none` when you can. Limit `--memory`, `--cpus`, and `--pids-limit`, so a runaway program can't bring down your machine.
+
+Don't mount `docker.sock`, and don't use `--privileged` in a sandbox.
+
+---
+
+**Reviewer's Note:** The mounted project folder includes `.git`, and the agent can write to it. It could delete the history, or add a hook or a setting in `.git/config` that runs a command on your real machine the next time you use git there. Mount it read-only as well with `-v "$PWD/.git":/work/.git:ro`. Also read changes to files like `package.json` before you run any script outside the sandbox.

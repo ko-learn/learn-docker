@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A container that stops right away is confusing, because there is no screen to watch. But Docker keeps enough clues, and the order of checks is always the same.
+When a container stops right away, it's like a phone call that drops before anyone speaks. There's no screen to watch, so it's confusing. But Docker keeps enough clues, and you can always check them in the same order.
 
 ![Illustration for the chapter Debugging a Container](../../../assets/chapter-art/agent-debugging-container.svg)
 
 ## Start with the status and the logs
 
-The first step is to look at the status with `docker ps -a`, because a stopped container is still listed there. The STATUS column holds the exit code: `Exited (0)` means it finished normally, and any other number means it failed. Then read the output with `docker logs`, which shows the last error message from the application.
+First look at the status with `docker ps -a`, because a stopped container is still listed there. The STATUS column holds the exit code. `Exited (0)` means that it finished normally, and any other number means that it failed. Then read the output with `docker logs`, which shows the last error message from the application.
 
 ```bash title="Docker"
 docker ps -a --filter name=api
@@ -27,11 +27,11 @@ Error: connect ECONNREFUSED 127.0.0.1:5432
     at TCPConnectWrap.afterConnect (node:net:1555:16)
 ```
 
-The message points at the root cause: the application tried to connect to a database at `127.0.0.1`, but inside a container `127.0.0.1` is the container itself. The database host name should be `db`, the name of the service on the same network. This is one of the most common causes.
+The message points at the root cause. The application tried to connect to a database at `127.0.0.1`, but inside a container, `127.0.0.1` is the container itself. The host name of the database should be `db`, the name of the service on the same network. This is one of the most common causes.
 
 ## Checking the configuration
 
-`docker inspect` shows the full configuration as JSON. With `--format` you can pull out a specific part, such as the exit code, the environment, or the mounts.
+`docker inspect` shows the full configuration as JSON. With `--format` you can pull out just one part, such as the exit code, the environment, or the mounts.
 
 ```bash title="Docker"
 docker inspect api --format '{{.State.ExitCode}} {{.State.OOMKilled}}'
@@ -43,21 +43,24 @@ docker inspect api --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{"
 /home/you/shop/data -> /app/data
 ```
 
-Exit code 137 with `OOMKilled true` means the container was stopped because it ran out of memory. The fix is to raise the `--memory` limit or repair the memory leak in the application. Exit code 139 means a crash (segfault), and 143 means it was stopped through `docker stop`.
+Exit code 137 with `OOMKilled true` means that the container was stopped because it ran out of memory. To fix it, raise the `--memory` limit or repair the memory leak in the application. Exit code 139 means a crash (segfault), and 143 means that it was stopped with `docker stop`.
 
 ## Getting inside and trying it yourself
 
-If the container is still alive, `docker exec -it api sh` opens a shell inside it, and then you can check files, variables, and connections. If the container dies before you can get in, run the same image with a different entrypoint: `docker run --rm -it --entrypoint sh shop-api:1.0`. From there you can run the start command by hand and see the error directly.
+If the container is still alive, `docker exec -it api sh` opens a shell inside it. There you can check files, variables, and connections. If the container dies before you can get in, run the same image with a different entrypoint: `docker run --rm -it --entrypoint sh shop-api:1.0`. Now you can run the start command by hand and see the error directly.
 
-Other causes that come up often: a file that was forgotten when copying into the image (check `.dockerignore`), a port that is already in use on your machine, and differences in file permissions on a bind mount. Check them one by one, starting with the easiest.
+A few other causes come up often. Someone forgot to copy a file into the image (check `.dockerignore`). A port is already in use on your machine. Or the file permissions on a bind mount are different. Check them one by one, and start with the easiest.
 
 <Aside type="tip" title="If an AI agent does the work">
-When an agent says "the container is running", ask it to show `docker ps` and `docker logs --tail 20`. Check that the STATUS is `Up`, not `Restarting` or `Exited`. If it fixes the problem by adding `--privileged` or switching the user to root, that is a sign it is avoiding the root cause.
+When an agent says "the container is running", ask it to show `docker ps` and `docker logs --tail 20`. Check that the STATUS is `Up`, not `Restarting` or `Exited`. If the agent fixes the problem by adding `--privileged` or by switching the user to root, it's probably avoiding the root cause.
 </Aside>
 
 ## Summary
 
-- Start with `docker ps -a` to see the status and exit code, then `docker logs` for the error message.
-- Exit code 137 with OOMKilled means out of memory, and 143 means it was stopped with `docker stop`.
-- `docker inspect --format` pulls out part of the configuration, and `--entrypoint sh` lets you examine a container that dies at once.
-- Watch out for fixes that loosen security instead of repairing the cause.
+Start with `docker ps -a` to see the status and the exit code, then use `docker logs` for the error message. Exit code 137 with OOMKilled means out of memory, and 143 means that it was stopped with `docker stop`. `docker inspect --format` pulls out part of the configuration, and with `--entrypoint sh` you can look inside a container that dies at once.
+
+Watch out for fixes that loosen the security and leave the cause in place.
+
+---
+
+**Reviewer's Note:** `docker stop` can also end in 137. If the app doesn't react to the stop signal within ten seconds, Docker kills it, and that gives 137 with `OOMKilled false`. And an app that handles the signal and shuts down cleanly usually ends with 0. So always read the exit code together with the `OOMKilled` value.

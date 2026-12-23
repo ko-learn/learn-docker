@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-An image you build on your laptop is no use if the server can't fetch it. A registry is where images are stored and shared, and a tag is how you mark a version.
+An image on your laptop is like a book that only exists in your desk drawer. Nobody else can read it, and neither can your server. A registry is the library where images are stored and shared, and a tag is the label that tells you which edition you're holding.
 
 ![Illustration for the chapter Registries and Image Tags](../../../assets/chapter-art/getting-started-registries-tags.svg)
 
 ## The anatomy of an image name
 
-A full image name has several parts: the registry, the repository, and the tag. If the registry is left out, Docker uses Docker Hub. If the tag is left out, Docker uses `latest`.
+A full image name has several parts: the registry, the repository, and the tag. If you leave out the registry, Docker uses Docker Hub. If you leave out the tag, Docker uses `latest`.
 
 ```text title="Parts of an image name"
 ghcr.io/my-team/shop-api:1.4.2
@@ -24,11 +24,11 @@ ghcr.io/my-team/shop-api:1.4.2
 registry
 ```
 
-An official image like `node` or `nginx` is short for `docker.io/library/node`. Other common registries: GitHub Container Registry (`ghcr.io`), Amazon ECR, and Google Artifact Registry.
+The name of an official image like `node` or `nginx` is a short form. `node` really means `docker.io/library/node`. Other common registries are GitHub Container Registry (`ghcr.io`), Amazon ECR, and Google Artifact Registry.
 
 ## Tagging and pushing
 
-The basic flow has three steps: build, tag with the full destination name, then push to the registry. Before that, you sign in with `docker login`.
+The basic flow has three steps: build the image, tag it with the full name of its destination, then push it to the registry. Before that, you sign in with `docker login`.
 
 ![The flow of pushing an image](../../../assets/diagrams/push-flow.svg)
 
@@ -38,35 +38,34 @@ docker tag shop-api:1.4.2 ghcr.io/my-team/shop-api:1.4.2
 docker push ghcr.io/my-team/shop-api:1.4.2
 ```
 
-One image can have many tags. A tag is just a name that points at one set of contents, so `docker tag` doesn't copy any data, it only adds a new pointer.
+One image can have many tags. A tag is just a name that points at one set of contents. So `docker tag` doesn't copy any data, it only adds a new pointer.
 
 ## Why latest is dangerous
 
-The tag `latest` doesn't mean "the newest version". It is just a tag named latest that happens to be used as the default. Its contents can change at any time, and there is no guarantee it really is the newest. In production, using `latest` means today's deployment can pull something different from yesterday's even though nothing changed in the configuration.
+The tag `latest` doesn't mean "the newest version". It's an ordinary tag that happens to be called latest, and Docker uses it as the default. Its contents can change at any time, and nothing guarantees that it really is the newest. If you use `latest` in production, today's deployment can pull something different from yesterday's, even though nobody changed the configuration.
 
-Use an explicit version tag, like `1.4.2`. Many teams also add a tag from the commit hash, for example `shop-api:3f2a9c1`, so every image can be traced back to its source code.
+Use an explicit version tag, like `1.4.2`. Many teams also add a tag with the commit hash, for example `shop-api:3f2a9c1`, so they can trace every image back to its source code.
 
 ## Tags can move, digests can't
 
-Even a version tag can be overwritten if someone pushes again. For the strongest guarantee, refer to the image by digest, which is a hash of its contents that never changes.
+Even a version tag can be overwritten if someone pushes again. If you want the strongest guarantee, refer to the image by its digest. That's a hash of the contents, so it never changes.
 
 ```text title="Pinning by digest"
 FROM node:22-alpine@sha256:4a1b9c0e7d...
 ```
 
-With a digest, you get exactly the same contents every time, even if the tag `22-alpine` later points somewhere else. The cost is that you have to update the digest yourself when you want to move up a version, so it is usually paired with a tool that opens pull requests automatically.
+With a digest, you get exactly the same contents every time, even if the tag `22-alpine` later points somewhere else. The price is that you have to update the digest yourself when you want a newer version. That's why teams usually combine it with a tool that opens pull requests automatically.
 
 ## Cleaning up
 
-A registry keeps every tag you ever pushed, and that takes space. Set a policy: delete experimental tags regularly and keep the last few release versions.
+A registry keeps every tag you ever pushed, and that takes space. Set a policy: delete experimental tags regularly, and keep the last few release versions.
 
 <Aside type="tip" title="If an AI agent does the work">
-Check the Compose files and Dockerfiles an agent writes: look for `:latest` or an image with no tag. Ask it to replace them with a specific version, and don't let it push an image to a public registry without your approval.
+Check the Compose files and Dockerfiles that an agent writes, and look for `:latest` or an image with no tag. Ask the agent to replace them with a specific version, and don't let it push an image to a public registry without your approval.
 </Aside>
 
 ## Summary
 
-- A full image name holds the registry, repository, and tag, with Docker Hub and `latest` as the defaults.
-- The basic flow: `docker build`, `docker tag`, then `docker push` after `docker login`.
-- Avoid `latest` in production, and use a version tag or a commit hash.
-- A `@sha256:` digest guarantees exactly the same contents, but it needs to be updated on purpose.
+A full image name holds the registry, the repository, and the tag, with Docker Hub and `latest` as the defaults. The basic flow is `docker build`, `docker tag`, then `docker push`, after you've signed in with `docker login`.
+
+Avoid `latest` in production, and use a version tag or a commit hash. A `@sha256:` digest guarantees exactly the same contents, but you have to update it on purpose.

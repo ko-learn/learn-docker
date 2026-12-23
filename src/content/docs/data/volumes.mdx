@@ -7,15 +7,15 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A container is temporary. When it is deleted, everything written inside it goes too. For data that must last, like the contents of a database or uploaded files, you need to keep it outside the container.
+A container is like a hotel room. When you check out, the room is cleaned, and anything you left there is gone. When a container is deleted, everything written inside it goes too. If data has to last, like the contents of a database or uploaded files, you need to keep it outside the container.
 
 ![Illustration for the chapter Volumes and Data](../../../assets/chapter-art/data-volumes.svg)
 
 ## Two ways to keep data
 
-A named volume is managed by Docker. You just give it a name, and Docker stores the data in an internal location you don't need to know about. It suits application data like a database. A bind mount mounts a real folder from your machine into the container. It suits code you are developing, because a change in your editor shows up in the container right away.
+You have two ways to do that. A named volume is managed by Docker. You just give it a name, and Docker stores the data in a place you don't need to know about. It's a good fit for application data, like a database. A bind mount puts a real folder from your machine into the container. It's a good fit for code you're working on, because a change in your editor shows up in the container right away.
 
-Both are mounted with the `-v` option, and the difference is on the left side. If the left side is a plain name, it is a named volume. If the left side is a path, it is a bind mount.
+You mount both with the `-v` option, and the difference is on the left side. If the left side is a plain name, it's a named volume. If the left side is a path, it's a bind mount.
 
 ```bash title="Docker"
 docker volume create dbdata
@@ -33,23 +33,26 @@ The second command keeps the Postgres data in the volume `dbdata`. The third com
 
 ## Data outlives the container
 
-The strength of a volume is that it lives longer than the container. Delete the container `db` with `docker rm -f db`, start it again with the same volume, and the data is still there. That is why upgrading a database version only means swapping the image, as long as the volume is still used.
+A volume lives longer than its container, and that's the whole reason to use one. Delete the container `db` with `docker rm -f db`, start it again with the same volume, and the data is still there. That's also why upgrading a database version only means swapping the image, as long as you still use the same volume.
 
-To see the volumes that exist, use `docker volume ls`. To delete one, `docker volume rm dbdata`, and that command deletes the data for good. There is no recycle bin here.
+To see which volumes exist, use `docker volume ls`. To delete one, use `docker volume rm dbdata`. That command deletes the data for good. There's no recycle bin here.
 
 ## The risk of bind mounts
 
-A bind mount gives the container access to the real files on your machine, including write access. A program inside the container can change or delete those files, and if its owner is root, the files it creates are also owned by root, which makes them hard for you to delete. Mounting a folder that is too wide, like `-v ~:/home` or `-v /:/host`, opens up your whole machine.
+A bind mount gives the container access to the real files on your machine, and it can write to them too. A program inside the container can change or delete those files. If that program runs as root, the files it creates also belong to root, so you'll have a hard time deleting them. If you mount too much, like `-v ~:/home` or `-v /:/host`, you open up your whole machine.
 
-If the container only needs to read, add `:ro` at the end, for example `-v "$PWD":/app:ro`. The sandbox section later covers this further for running agents.
+If the container only needs to read, add `:ro` at the end, for example `-v "$PWD":/app:ro`. The sandbox section says more about this for running agents.
 
 <Aside type="tip" title="If an AI agent does the work">
-Read every `-v` in an agent's command. Make sure the left side is only the project folder, not home or the root. Add `:ro` if the container doesn't need to write, and refuse `-v /var/run/docker.sock:...`, because that gives the container full control of Docker on your machine.
+Read every `-v` in the commands of an agent. Make sure the left side is only the project folder, not your home folder or the root. Add `:ro` if the container doesn't need to write. Refuse `-v /var/run/docker.sock:...`, because that gives the container full control of Docker on your machine.
 </Aside>
 
 ## Summary
 
-- Data inside a container is lost when the container is deleted, unless it is kept in a volume.
-- A named volume is managed by Docker for application data, and a bind mount mounts a real folder for development.
-- A volume outlives its container, and `docker volume rm` deletes it for good.
-- Mount as narrow a folder as possible, and use `:ro` when reading is enough.
+Data inside a container is lost when the container is deleted, unless you keep it in a volume. Docker manages a named volume for you, which is good for application data. A bind mount puts a real folder into the container, which is good for development.
+
+A volume outlives its container, and `docker volume rm` deletes it for good. Mount as little as possible, and use `:ro` when reading is enough.
+
+---
+
+**Reviewer's Note:** Swapping the image is only enough for a minor database upgrade, such as Postgres 17.1 to 17.2. A new major version can't read the old data files, so going from `postgres:16` to `postgres:17` on the same volume fails to start. For that, dump and restore the data, or use `pg_upgrade`, and make a backup first.
