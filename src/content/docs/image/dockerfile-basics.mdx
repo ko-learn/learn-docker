@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A Dockerfile is a recipe for an image: a list of steps that Docker runs from top to bottom. Because the recipe is written down, anyone can build the same image. An agent can read it too, and see how the application runs.
+A Dockerfile is the assembly sheet for an image: a list of steps that Docker runs from top to bottom. Because the sheet is written down, anyone can build the same image. An agent can read it too, and see how the application runs.
 
 ![Illustration for the chapter Dockerfile Basics](../../../assets/chapter-art/image-dockerfile-basics.svg)
 
-## A recipe for a Node app
+## An assembly sheet for a Node app
 
 The example below packs a small Node app into an image. Each line is one instruction. `FROM` chooses the base image. `WORKDIR` sets the working folder inside the image. `COPY` copies files from your machine into the image. `RUN` runs a command while the image is being built. `CMD` sets the command that runs when the container starts.
 
@@ -29,7 +29,7 @@ Look at the order. We copy `package.json` and install the dependencies before we
 
 ## Building and running
 
-In the folder that holds the Dockerfile, `docker build` reads the recipe and produces an image. The option `-t` gives it a name and a tag, and the dot at the end means "use this folder as the context".
+In the folder that holds the Dockerfile, `docker build` reads the sheet and produces an image. The option `-t` gives it a name and a tag, and the dot at the end means "use this folder as the context".
 
 ```bash title="Docker"
 docker build -t shop-api:1.0 .
@@ -65,7 +65,7 @@ When an agent writes a Dockerfile, check three things. The base image names a ve
 
 ## Summary
 
-A Dockerfile is a recipe that Docker reads from top to bottom to make an image. You'll use `FROM`, `WORKDIR`, `COPY`, `RUN`, and `CMD` the most. `docker build -t name:tag .` builds an image from the current folder.
+A Dockerfile is an assembly sheet that Docker reads from top to bottom to make an image. You'll use `FROM`, `WORKDIR`, `COPY`, `RUN`, and `CMD` the most. `docker build -t name:tag .` builds an image from the current folder.
 
 Write `CMD` as a JSON array, and always have a `.dockerignore`.
 
